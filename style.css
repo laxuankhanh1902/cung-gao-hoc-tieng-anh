@@ -1,0 +1,274 @@
+@font-face{font-family:Baloo;src:url(font/Baloo2.ttf) format("truetype");font-weight:400 800;font-display:swap}
+:root{--bg:#ffd9e6;--ink:#5b2142;--rose:#d42a70;--rose-d:#a81955;--card:#fff;--soft:#fff3f7;--line:#ffb3cd;--lilac:#8d78e0;--gold:#ffc93d;color-scheme:light}
+html{overflow:hidden}
+body{overflow:clip!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:600 18px/1.35 Baloo,ui-rounded,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default}
+:focus-visible{outline:4px solid var(--lilac);outline-offset:3px}
+h1,h2,p,ul{margin:0;padding:0}
+h1{font-size:clamp(38px,11vmin,76px);line-height:1;font-weight:800;color:var(--rose);text-align:center;text-wrap:balance}
+h1 span{font-size:.72em}
+h2{font-size:24px;line-height:1.15;font-weight:800;color:var(--rose-d)}
+small{font-size:15px;font-weight:500}
+:where(#app){height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+header h2{flex:1}
+.round{width:48px;height:48px;flex:none;border-radius:50%;background:var(--card);color:var(--rose);display:grid;place-items:center;box-shadow:0 3px 0 var(--line)}
+.round svg{width:26px}
+.btn{min-height:52px;padding:8px 22px;border-radius:26px;background:var(--card);color:var(--rose-d);font-weight:700;font-size:20px;box-shadow:0 4px 0 var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:26px;flex:none}
+.btn.main{background:var(--rose);color:#fff;box-shadow:0 4px 0 var(--rose-d)}
+.btn.big{min-height:60px;font-size:24px;padding:8px 36px}
+.btn:active,.round:active,.opts button:active,.tiles button:active{transform:translateY(3px);box-shadow:none}
+.bubble{background:var(--card);border-radius:24px;padding:12px 18px;font-size:20px;text-wrap:pretty}
+.talk{text-align:center;text-wrap:balance}
+
+/* Mở đầu */
+.start,.party,.gift{align-items:center;justify-content:center;text-align:center}
+.start{gap:clamp(10px,3vh,28px)}
+.pair{display:flex;align-items:flex-end;justify-content:center;flex:0 1 380px;min-height:120px;height:44vh}
+.pair svg{height:100%;width:auto;overflow:visible}
+.pair svg[viewBox="0 0 220 330"]{height:48%;margin-left:-4%;z-index:1}.start .pair svg{height:82%}.start .pair svg[viewBox="0 0 220 330"]{height:42%;margin:0 -30px}
+.start form{display:flex;flex-direction:column;align-items:center;gap:10px}
+.start input{width:220px;height:52px;border-radius:26px;border:3px solid var(--line);background:#fff;text-align:center;font-size:22px;user-select:text;-webkit-user-select:text}
+.start input::placeholder{color:#b77f98}
+
+/* Bản đồ */
+#app.map{padding:0;gap:0;background:#ffcbdc}
+.map header{padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 4px max(14px,env(safe-area-inset-left))}
+.map .talk{padding:0 14px 8px;flex:none}
+.land{position:relative;flex:1;overflow:hidden}
+.ground{position:absolute;inset:0;display:block}
+.spot{position:absolute;width:calc(92px*var(--k));min-height:48px;transform:translate(-50%,-78%);display:flex;flex-direction:column;align-items:center;line-height:1.1;transition:transform .15s}
+.spot svg{width:calc(78px*var(--k));overflow:visible}
+.spot b{font-size:clamp(14px,calc(14.500px*var(--k)),19px);white-space:pre;text-align:center;background:#fff;border-radius:12px;padding:3px 9px 2px;margin-top:2px}
+.spot em{font-style:normal;font-size:13px;margin-top:2px;color:#8a4a68}
+.spot:not(.soon):hover{transform:translate(-50%,-82%)}
+.spot.soon svg{opacity:.62;filter:saturate(.7)}
+.spot.soon b{background:#ffeaf1;color:#8a4a68}
+.hearts{display:flex;gap:2px;color:#e9a9bf}
+.hearts svg{width:18px;display:block}.hearts .on{color:#e8265a}
+.walk{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.step{display:flex;align-items:flex-end;transform:translate(-50%,-92%);width:max-content;filter:drop-shadow(0 3px 0 #0001)}
+.step svg{height:calc(74px*var(--k));width:auto}.step svg+svg{height:calc(46px*var(--k));margin-left:-4px}
+.walk.back .step{flex-direction:row-reverse}
+.go .step svg{animation:walk .34s infinite alternate ease-in-out}.go .step svg+svg{animation:hop .3s infinite alternate ease-out}
+@keyframes walk{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-3px)}}
+@keyframes hop{to{transform:translateY(-11px)}}
+
+/* Giao nhiệm vụ */
+.brief{max-width:720px;margin:0 auto}
+.ask{display:flex;align-items:center;justify-content:center;gap:12px;flex:1 1 auto;min-height:0}
+.ask svg{height:min(100%,300px);max-width:42%}
+@media(orientation:portrait){.ask{flex-direction:column-reverse}.ask svg{flex:0 1 380px;max-width:none}.ask .bubble{font-size:23px;position:relative}.ask .bubble::after{content:"";position:absolute;left:50%;bottom:-13px;border:14px solid transparent;border-top-color:var(--card);border-bottom:0;margin-left:-14px}}
+.list{display:grid;gap:14px;flex:none;padding-bottom:6px}
+.mission-btn{background:var(--card);border-radius:24px;padding:12px 18px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;box-shadow:0 5px 0 var(--line)}
+.mission-btn b{font-size:22px;font-weight:800;line-height:1.15}.mission-btn small{grid-column:1}
+.mission-btn span{grid-area:1/2/3/3;background:var(--rose);color:#fff;border-radius:20px;padding:7px 14px;display:flex;align-items:center;gap:6px;font-weight:700;max-width:150px;text-align:center;line-height:1.15}
+.mission-btn span svg{width:22px;flex:none}
+.mission-btn.done span{background:#ffe3ec;color:var(--rose-d)}
+.mission-btn:disabled{opacity:.75;box-shadow:none}.mission-btn:disabled span{background:#f1dfe7;color:var(--ink);font-size:15px}
+
+/* Nhiệm vụ */
+.mission{max-width:560px;margin:0 auto}
+.bar{flex:1;height:20px;border-radius:10px;background:#fff;overflow:hidden;padding:4px}
+.bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--rose);transition:width .5s}
+.stage{flex:0 1 auto;display:flex;flex-direction:column;gap:6px}
+.stage .scene{width:min(100%,calc(var(--sh,30dvh)*1.8));aspect-ratio:9/5;margin:0 auto;border-radius:24px;display:block;background:#fff}
+.stage .clinic{background:#e9e2ff}.stage .kitchen{background:#ffe9d6}
+.stage .talk{min-height:1.350em}
+.cards .stage{display:none}
+.task{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.thing{transition:transform .7s cubic-bezier(.3,1.500,.6,1),opacity .3s;transform:translate(var(--x1),var(--y1))}
+.thing.s0{opacity:0}.kitchen .thing.s0{transform:translate(var(--x1),calc(var(--y1) - 70px))}
+.thing.s2{transform:translate(var(--x2),var(--y2))}
+.ouch,.heal{transition:opacity .3s}.s1 .heal,.s2 .ouch,.s0 .heal{opacity:0}
+.s1 .ouch{animation:throb .8s infinite alternate ease-in-out}
+@keyframes throb{to{transform:scale(1.250)}}
+.pal.hop,.pal.tilt,.pal.spin{transform-box:fill-box}
+.pal.hop{animation:jump .5s 2 ease-out}.pal.tilt{animation:tilt 1.500s ease-in-out;transform-origin:50% 90%}.pal.spin{animation:spin 1.200s ease-in-out;transform-origin:50% 50%}
+.step{font-weight:700}
+.task .step{transform:none;width:auto;display:block;text-align:center;filter:none}
+.card{position:relative;flex:1;max-height:440px;min-height:210px;perspective:1100px;cursor:pointer}
+.face{position:absolute;inset:0;background:var(--card);border-radius:32px;box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s}
+.face img{height:min(48%,190px);max-width:80%}
+.front b{font-size:clamp(42px,9vh,68px);line-height:1.1;font-weight:800;color:var(--rose)}
+.backside{background:#fff7fa;transform:rotateY(180deg)}.backside img{height:26%}
+.backside b{font-size:clamp(32px,6.500vh,48px);line-height:1.15;color:var(--lilac);filter:brightness(.8)}
+.backside p{font-size:24px;font-weight:700}.backside small{font-size:18px}
+.flip .front{transform:rotateY(-180deg)}.flip .backside{transform:none}
+.row{display:flex;gap:12px;justify-content:center}.row .btn{flex:1}.row .main{flex:1.600}
+.q{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.q img{height:clamp(76px,15vh,150px)}
+.q p b{color:var(--rose-d)}
+.q .word{display:flex;align-items:center;gap:12px}
+.q .word b{font-size:clamp(34px,7vh,56px);line-height:1.1;font-weight:800;color:var(--rose)}
+.hear{border-radius:28px;padding:8px 14px}.q.listen .hear{min-height:76px;padding:8px 28px;font-size:22px}.q.listen .hear svg{width:44px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{position:relative;min-height:clamp(58px,10vh,84px);background:var(--card);border-radius:22px;box-shadow:0 5px 0 var(--line);font-size:25px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px;line-height:1.1;transition:background .2s,opacity .2s}
+.opts img{height:clamp(56px,11vh,92px)}
+.opts button:disabled{opacity:.5}
+.opts .good:disabled{opacity:1;background:#fff2b8;box-shadow:0 0 0 5px var(--gold);animation:pulse .6s 2 alternate}
+.opts .miss:disabled{opacity:.6;animation:shake .4s}
+kbd{display:none;position:absolute;left:10px;top:8px;font:700 14px Baloo,sans-serif;width:24px;height:24px;border-radius:12px;background:#ffe3ec;place-items:center}
+.after{min-height:56px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.slots i{font-style:normal;width:clamp(34px,11vw,48px);height:54px;border-radius:14px;border:3px dashed #e07fa3;display:grid;place-items:center;font-size:32px;font-weight:800;color:var(--rose)}
+.slots u{width:14px}.slots .now{background:#fff;border-color:var(--rose)}
+.slots .on{border:0;background:#fff;box-shadow:0 4px 0 var(--line);animation:pop .3s}
+.slots.full i{background:#fff2b8;animation:jump .4s ease-out}
+.tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.tiles button{width:48px;height:56px;border-radius:16px;background:var(--rose);color:#fff;font-size:30px;font-weight:800;box-shadow:0 5px 0 var(--rose-d);transition:opacity .2s}
+.tiles button:disabled{opacity:.15}
+.tiles .shake,.shake{animation:shake .4s}
+.tiles .hint{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #d79d12;animation:pulse .5s infinite alternate}
+
+.kitchen,.forest,.garden{overflow:hidden}
+.forest .down{transition:transform 1.300s .3s ease-in-out}.forest.saved .down{transform:translate(56px,94px)}
+.stage{position:relative}
+.pate{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 9px;border-radius:20px;background:#fff;flex:none;font-size:20px}
+.can{width:28px;flex:none}
+.help{gap:6px;padding:4px 16px 4px 8px;font-size:18px}.help>svg{width:38px;overflow:hidden}.help>svg+svg{margin-left:-8px}
+.help em{font-style:normal;display:flex;align-items:center;gap:3px;background:#ffe3ec;border-radius:14px;padding:2px 9px}.help .can{width:22px}
+.opts .out:disabled,.tiles .out:disabled{opacity:.15}
+.sos{position:absolute;bottom:78%;left:62%;display:flex;align-items:center;gap:2px;background:#fff;border-radius:18px;padding:2px 10px 2px 3px;white-space:nowrap;font-size:14px;color:var(--rose-d);box-shadow:0 2px 0 var(--line);animation:bob 1s infinite alternate ease-in-out;z-index:1}
+.spot .sos svg{width:32px;overflow:hidden}.sos.left{left:auto;right:62%}
+.spot .hearts{color:#e9a9bf}
+.spot:has(.sos){z-index:3}
+.won{display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px;font-weight:700;color:var(--rose-d)}
+
+/* Ăn mừng, quà */
+.party h2,.gift h2{font-size:clamp(30px,7vmin,46px)}
+.party .pair{flex:0 1 300px;height:34vh;margin-top:10px}
+.learned{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.learned li{background:#fff;border-radius:18px;padding:5px 13px;display:flex;align-items:center;gap:6px}.learned img{height:28px}
+.boxes{display:flex;justify-content:center;gap:12px;width:100%;max-width:620px;min-height:200px;align-items:center}
+.boxes button{flex:1;transition:opacity .3s,transform .3s}.boxes button svg{width:100%;overflow:visible}
+.boxes button:not(.open):nth-child(1){animation:bob 1.800s infinite alternate ease-in-out}.boxes button:not(.open):nth-child(2){animation:bob 1.500s infinite alternate-reverse ease-in-out}.boxes button:not(.open):nth-child(3){animation:bob 2.100s infinite alternate ease-in-out}
+.boxes .gone{opacity:0;transform:scale(.6);animation:none!important}
+.boxes .open .lid{animation:lid .7s forwards ease-in}
+.prize{width:min(60vw,34vh);animation:pop .5s;background:#fff;border-radius:50%;padding:26px}.prize svg{display:block}
+
+/* Phòng */
+.home{max-width:1100px;margin:0 auto}
+.view{flex:1;min-height:0;border-radius:28px;overflow:hidden;background:#ffd0e0}
+.view svg{width:100%;height:100%;display:block;overflow:visible}
+.closet{display:flex;flex-direction:column;gap:10px;align-items:center;flex:none}
+.closet .row{width:100%;max-width:460px}
+.thingy{flex:1;background:#fff;border-radius:20px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;line-height:1.15;text-align:center;box-shadow:0 4px 0 var(--line)}
+.thingy svg{width:52px}.thingy[aria-pressed=true]{background:#fff2b8;box-shadow:0 0 0 4px var(--gold)}
+.thingy.none{background:#ffe9f0;box-shadow:none;color:#8a4a68}.thingy.none span{font-size:36px;line-height:52px;font-weight:800}
+
+dialog{border:0;border-radius:30px;padding:24px;width:min(340px,88vw);text-align:center;color:var(--ink);background:#fff}
+dialog::backdrop{background:#5b214288}
+dialog p{font-size:24px;font-weight:800;line-height:1.2}dialog small{display:block;margin:6px 0 16px}
+dialog .btn{width:100%;margin-top:10px}
+
+
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.bit{position:absolute;width:26px;margin:-13px;animation:fly 1s forwards ease-out}
+.drop{position:absolute;top:-24px;width:11px;height:17px;border-radius:3px;animation:fall 2s forwards linear}
+.petal{width:16px;height:13px;border-radius:80% 10% 80% 30%}
+.bob{animation:bob 2.200s infinite alternate ease-in-out}.b2{animation-duration:1.700s}
+.dance{animation:dance .5s infinite alternate ease-in-out;transform-origin:50% 95%}.d2{animation-direction:alternate-reverse;animation-duration:.4s}
+.glow{animation:glow 1.600s infinite alternate}
+@keyframes fly{70%{opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.5) rotate(60deg);opacity:0}}
+@keyframes fall{to{transform:translate(var(--sway),110vh) rotate(620deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-12px)}}
+@keyframes jump{45%{transform:translateY(-15px)}}
+@keyframes tilt{30%,75%{transform:rotate(9deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{to{transform:scale(1.060)}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.150)}}
+@keyframes lid{to{transform:translate(26px,-90px) rotate(40deg);opacity:0}}
+@keyframes glow{from{opacity:.55}}
+
+@media(hover:hover) and (min-width:700px){kbd{display:grid}}
+/* PC và điện thoại nằm ngang: hai cột */
+@media(min-width:700px) and (orientation:landscape){
+  .mission:not(.cards){max-width:1240px;display:grid;grid-template:auto minmax(0,1fr)/1.080fr 1fr;column-gap:28px}
+  .mission:not(.cards) header{grid-column:1/-1}
+  .mission .stage{align-self:center}.stage{--sh:75dvh}.stage .talk{font-size:22px}
+  .mission.cards{max-width:760px;width:100%}
+  .home{display:grid;grid-template:auto minmax(0,1fr)/1.500fr 1fr;column-gap:24px;width:100%}.home header{grid-column:1/-1}.closet{justify-content:center}
+  .brief{max-width:900px;width:100%}
+}
+@media(max-height:700px) and (orientation:portrait){
+  .mission{gap:6px}.stage{gap:2px}.stage{--sh:25dvh}.task{gap:8px}
+  .q img{height:76px}.q.listen .hear{min-height:60px}.opts{gap:9px}.opts button{min-height:58px}.opts img{height:52px}
+  .q.spell img{height:54px}.after{min-height:52px}.slots i{height:42px;font-size:27px}.tiles{gap:7px}.tiles button{height:49px}
+}
+@media(max-height:480px){
+  body{font-size:16px}
+  .stage{--sh:62dvh}.stage .talk{font-size:17px}
+  .task{gap:8px}.after{min-height:0}.btn,.btn.big{min-height:48px;font-size:19px;padding:6px 22px}
+  .opts{gap:8px}.opts button{min-height:54px;font-size:21px}.opts img{height:46px}
+  .slots i{height:46px;width:38px;font-size:26px}.tiles button{height:50px;width:50px;font-size:26px}
+  .q img{height:72px}.card{min-height:150px}.face{flex-flow:row wrap;column-gap:20px}
+  .face img,.backside img{height:80px}.backside p,.backside small{width:100%}.backside small{font-size:16px}
+  .start{display:grid;grid-template:auto auto/1fr 1fr;column-gap:20px}.start .pair{grid-area:1/1/3/2;height:80dvh}.start h1{align-self:end}.start form{align-self:start}
+  .party{gap:6px}.party .pair{height:34dvh;margin:0}.party .bubble{padding:5px 16px;font-size:17px}.learned li{padding:1px 10px}
+  .boxes{min-height:0;max-width:420px}.prize{width:42dvh;padding:16px}
+  .brief .ask svg{height:100%}.brief{display:grid;grid-template:auto minmax(0,1fr)/1fr 1.200fr;column-gap:18px}.brief header{grid-column:1/-1}.list{align-self:center}
+  .mission-btn{padding:8px 14px}
+}
+/* Mèo sống động: vẫy đuôi, chớp mắt, vẫy tay */
+.duoi{transform-origin:152px 298px;animation:duoi 1.6s infinite alternate ease-in-out}
+.tay{transform-origin:152px 232px;animation:tay 2.4s infinite ease-in-out}
+.mat{transform-origin:110px 147px;animation:mat 4.2s infinite}
+@keyframes duoi{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes tay{0%,60%,100%{transform:none}70%,90%{transform:rotate(-16deg)}80%{transform:rotate(10deg)}}
+@keyframes mat{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.meo,.pair svg{cursor:pointer}
+.meo.vui{transform-origin:110px 318px;animation:vui .8s ease-out}.pair svg.vui{animation:vui .8s ease-out}
+@keyframes vui{20%{transform:scale(1.12,.86)}45%{transform:translateY(-34px) scale(.94,1.08) rotate(-6deg)}70%{transform:translateY(0) scale(1.08,.92)}}
+
+/* Mèo quậy đáp án sai */
+.prank{position:absolute;aspect-ratio:2/3;transform-origin:50% 100%;animation:vao 1.65s forwards}
+.prank svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes vao{0%{transform:translateY(90px) scale(.3);opacity:0}16%{transform:translateY(-26px) scale(1.06);opacity:1}26%,80%{transform:none;opacity:1}100%{transform:translateY(80px) scale(.4);opacity:0}}
+.prank.slap .tay{animation:tat 1.65s forwards}.prank.scratch .tay{animation:cao 1.65s forwards}
+.prank.tail .duoi{animation:vut 1.65s forwards}.prank.butt svg{animation:hich 1.65s forwards;transform-origin:50% 95%}.prank.butt .duoi{transform-origin:110px 246px;animation-duration:.18s}
+@keyframes tat{0%,16%{transform:none}27%{transform:rotate(-80deg) scale(2)}34%{transform:rotate(62deg) scale(2.7)}46%{transform:rotate(40deg) scale(2.3)}62%,100%{transform:none}}
+@keyframes cao{0%,16%{transform:none}25%{transform:rotate(-60deg) scale(2.2)}33%{transform:rotate(50deg) scale(2.4)}40%{transform:rotate(-40deg) scale(2.2)}48%{transform:rotate(50deg) scale(2.4)}62%,100%{transform:none}}
+@keyframes vut{0%,14%{transform:none}25%{transform:rotate(-70deg) scale(1.5)}34%{transform:rotate(48deg) scale(2)}42%{transform:rotate(20deg) scale(1.7)}60%,100%{transform:none}}
+@keyframes hich{0%,14%{transform:none}20%,26%{transform:translateX(-10%) rotate(-7deg)}23%{transform:translateX(-14%) rotate(-12deg)}33%{transform:translateX(52%) scale(1.25,1.05) rotate(9deg)}48%{transform:translateX(10%)}54%,66%{transform:rotate(-6deg)}60%,72%{transform:rotate(6deg)}80%,100%{transform:none}}
+.opts .hit:disabled,.tiles .hit:disabled{opacity:1;z-index:2;pointer-events:none}
+.hit-slap{animation:bay 1s forwards cubic-bezier(.3,.2,.6,1)!important}.hit-butt{animation:vang 1s forwards ease-in!important}.hit-tail{animation:xoay 1s forwards ease-in!important}
+.hit-scratch{animation:rach 1s forwards!important}
+.hit-scratch::after{content:"";position:absolute;inset:4px 18%;background:repeating-linear-gradient(105deg,transparent 0 17%,#d42a70 17% 22%,transparent 22% 30%);border-radius:14px;clip-path:inset(0 0 100% 0);animation:vet .22s forwards}
+@keyframes bay{30%{transform:translate(46px,-60px) rotate(40deg);opacity:1}100%{transform:translate(300px,-260px) rotate(560deg) scale(.4);opacity:0}}
+@keyframes vang{15%{transform:translateX(40px) scale(.86,1.1);opacity:1}100%{transform:translate(560px,40px) rotate(24deg);opacity:0}}
+@keyframes xoay{100%{transform:translate(-60px,560px) rotate(-420deg);opacity:0}}
+@keyframes vet{to{clip-path:inset(0)}}
+@keyframes rach{0%,45%{transform:none;opacity:1}8%,24%{transform:translateX(-9px) rotate(-3deg)}16%,32%{transform:translateX(9px) rotate(3deg)}100%{transform:translateY(420px) rotate(28deg);opacity:0}}
+
+/* Hết pate: mèo lắc đầu */
+.beg{position:absolute;width:0;animation:beg 2.3s forwards}
+.beg svg{position:absolute;bottom:0;left:-46px;width:92px;overflow:visible;animation:lac .42s .3s 4 ease-in-out;transform-origin:50% 90%}
+.beg p{position:absolute;bottom:146px;left:0;transform:translateX(-50%);white-space:nowrap;background:#fff;border-radius:18px;padding:8px 16px;font-size:20px;font-weight:700;color:var(--rose-d);box-shadow:0 0 0 3px var(--line)}
+@keyframes beg{0%{transform:translateY(60px) scale(.4);opacity:0}12%{transform:translateY(-10px);opacity:1}18%,86%{transform:none;opacity:1}100%{transform:translateY(50px) scale(.5);opacity:0}}
+@keyframes lac{0%,100%{transform:none}25%{transform:rotate(-11deg) translateX(-7px)}75%{transform:rotate(11deg) translateX(7px)}}
+.help.nope{animation:shake .4s}
+.pate.bump{animation:pop .4s}
+
+/* Mọi thứ nảy vào màn hình */
+.opts button{animation:hien .4s backwards cubic-bezier(.3,1.5,.5,1)}.opts button:nth-child(2){animation-delay:.07s}.opts button:nth-child(3){animation-delay:.14s}.opts button:nth-child(4){animation-delay:.21s}
+.tiles button{animation:hien .35s backwards cubic-bezier(.3,1.5,.5,1)}.tiles button:nth-child(2n){animation-delay:.08s}.tiles button:nth-child(3n){animation-delay:.16s}
+.card,.mission-btn,.bubble{animation:hien .45s backwards cubic-bezier(.3,1.4,.5,1)}.mission-btn:nth-child(2){animation-delay:.12s}
+.front img{animation:lung 1.6s infinite alternate ease-in-out}.q img{animation:lung 1.4s infinite alternate ease-in-out}
+.learned li{animation:hien .4s backwards cubic-bezier(.3,1.5,.5,1)}.learned li:nth-child(2){animation-delay:.15s}.learned li:nth-child(3){animation-delay:.3s}.learned li:nth-child(4){animation-delay:.45s}.learned li:nth-child(5){animation-delay:.6s}
+.won .can{animation:pop .5s .5s 3}
+.start h1{animation:hien .6s backwards cubic-bezier(.3,1.5,.5,1)}.start .btn{animation:pulse .8s infinite alternate ease-in-out}
+.spot:not(.soon):hover svg{animation:shake .5s}
+.spot.soon:active{animation:lac .4s}
+@keyframes hien{from{transform:scale(.5) translateY(24px);opacity:0}}
+@keyframes lung{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.05)}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
