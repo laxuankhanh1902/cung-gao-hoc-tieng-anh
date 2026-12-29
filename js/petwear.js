@@ -1,5 +1,6 @@
 // Đồ của Mimi, Hạt Tiêu và Cún. Vẽ đè lên bạn nhỏ đã vẽ xong, khung 220 x 330.
 import {bowAt} from './kids.js';
+import {PETWEAR2} from './gifts2.js';
 
 const flip=s=>s+`<g transform="translate(220 0) scale(-1 1)">${s}</g>`;
 const GOLD='fill="#ffd45c" stroke="#d9a32c" stroke-width="2.500" stroke-linejoin="round"';
@@ -139,7 +140,8 @@ const ITEMS={
   vangbat:full('vang',bat,BAT_S,176),
   vanglion:['vang','head',mane,110,145,.46,,`<g class="tay">${bareArm('vang')}</g>`],
   cunhero:full('cun',hero,HERO_S,250,.48),
-  cunshark:full('cun',sharkBody+at(-9,sharkHood),SEA_S,198,.38,sharkBody+at(68,sharkHood))
+  cunshark:full('cun',sharkBody+at(-9,sharkHood),SEA_S,198,.38,sharkBody+at(68,sharkHood)),
+  ...PETWEAR2
 };
 const ORDER={body:0,neck:1,head:2};
 export function petWear(who,ids){

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {TOPICS,MAPS,VOICE} from '../js/words.js';
 import {WARDROBE} from '../js/wardrobe.js';
-import {splitRounds,missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,AVOID,earnPate,pickReview,learned,toggle,wearOf,route} from '../js/core.js';
+import {splitRounds,missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,unitsOf,AVOID,earnPate,pickReview,learned,toggle,wearOf,route} from '../js/core.js';
 
 const seeded=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const fake=n=>Array.from({length:n},(_,i)=>({en:'w'+i}));
-const lessons=TOPICS.filter(t=>t.kind!=='math'), kid=k=>normalize(null).kids[k], m=(t,i=0)=>missionsOf(t)[i];
+const lessons=TOPICS.filter(t=>t.kind==='words'), kid=k=>normalize(null).kids[k], m=(t,i=0)=>missionsOf(t)[i];
 const food=TOPICS.find(t=>t.id==='food'), body=TOPICS.find(t=>t.id==='body');
 
 test('chia lượt: 5 từ một lượt, dư 1-2 thì gộp, dư 3-4 thì tách',()=>{
@@ -50,7 +50,12 @@ test('ghép chữ: đủ mọi chữ cái, bỏ khoảng trắng',()=>{
 });
 
 test('ghép chữ lớp 1: không có chữ thừa',()=>{
-  for(const w of new Set(lessons.flatMap(t=>t.words.map(w=>w.en)))) assert.deepEqual(makeTiles(w,seeded(5),1).sort(),[...w.replace(/ /g,'')].sort());
+  for(const w of new Set(lessons.flatMap(t=>t.words.map(w=>w.en)))) assert.deepEqual(makeTiles(w,seeded(5),1).sort(),unitsOf(w).sort());
+});
+
+test('ghép từng tiếng: cụm dài như open your book thì ghép cả tiếng',()=>{
+  assert.deepEqual(unitsOf('open your book'),['open','your','book']); assert.deepEqual(unitsOf('art room'),[...'artroom']); assert.deepEqual(unitsOf('basketball'),[...'basketball']);
+  for(let s=1;s<60;s++){const t=makeTiles('open your book',seeded(s),3,[{en:'close your book'},{en:'sit down'}]); assert.equal(new Set(t).size,4); assert.ok(['open','your','book'].every(x=>t.includes(x))); assert.notEqual(t.slice(0,3).join(' '),'open your book')}
 });
 
 test('quà: nhiệm vụ mới luôn có, chơi lại thì cứ 2 lần được một, không trùng, hết đồ thì thôi',()=>{
@@ -90,14 +95,14 @@ test('dữ liệu lưu bị hỏng vẫn mở được game',()=>{
 });
 
 test('bản cũ chỉ có Gạo: giữ nguyên từ, pate, đồ đã có và nhiệm vụ đã xong',()=>{
-  const words=Object.fromEntries(body.words.map(w=>[w.en,{n:1,miss:0,last:3}]));
+  const words=Object.fromEntries(m(body).round.map(w=>[w.en,{n:1,miss:0,last:3}]));
   const {kids:{gao,bap},sfx}=normalize({v:1,words,items:['princess','bow'],on:['bow','princess'],pate:9,sfx:false,place:'clinic'});
   assert.equal(sfx,false); assert.equal(gao.pate,9); assert.deepEqual(gao.done,['body-0']); assert.ok(gao.items.includes('princess')&&gao.items.includes('bow'));
   assert.deepEqual(gao.on,['bow','princess']); assert.deepEqual(bap,kid('bap'));
 });
 
 test('pate: nhớ ngay thì được, nhầm hoặc nhờ bạn thú thì không, ít nhất 1 hộp',()=>{
-  const r=body.words.map(w=>w.en);
+  const r=m(body).round.map(w=>w.en);
   assert.equal(earnPate(r,{},new Set()),5); assert.equal(earnPate(r,{nose:1},new Set(['eye'])),3);
   assert.equal(earnPate(r,{},new Set(),2),10); assert.equal(earnPate(r,{},new Set(r)),1); assert.equal(earnPate([...r,...r.map(x=>x+2)],{},new Set(),.5),5);
   for(const p of [-3,'9',1.5,NaN,null]) assert.equal(normalize({pate:p}).kids.gao.pate,0);
@@ -107,7 +112,7 @@ test('pate: nhớ ngay thì được, nhầm hoặc nhờ bạn thú thì không
 test('ôn tập: chỉ lấy từ đã học, từ lâu chưa gặp và hay nhầm lên trước',()=>{
   const T=[body,food]; let st=kid('gao'); assert.deepEqual(pickReview(st,T),[]);
   st=finishRound(st,m(body),{},null,1); st=finishRound(st,m(food),{egg:2},null,5);
-  assert.deepEqual(pickReview(st,T).map(w=>w.en).sort(),body.words.map(w=>w.en).sort()); assert.equal(learned(st,T).length,10);
+  assert.deepEqual(pickReview(st,T).map(w=>w.en).sort(),m(body).round.map(w=>w.en).sort()); assert.equal(learned(st,T).length,10);
   st=finishRound(st,m(body),{},null,9); assert.equal(pickReview(st,T)[0].en,'egg');
 });
 
@@ -117,7 +122,7 @@ test('giọng đọc: câu nào cũng có file thu sẵn, không câu nào trùn
   const missing=VOICE.filter(x=>!existsSync(new URL('../audio/'+file(x),import.meta.url))); assert.deepEqual(missing,[]);
 });
 
-test('đường đi: xong nhà này mới mở nhà kế, đi hết được cả ba bản đồ',()=>{
+test('đường đi: xong nhà này mới mở nhà kế, đi hết được cả tám bản đồ',()=>{
   const places=MAPS.flatMap(m=>m.places);
   for(const k of ['gao','bap']){
     let st=kid(k), seen=[]; assert.deepEqual([...route(st,k).open],['home']); assert.equal(route(st,k).next.id,'home');
@@ -126,7 +131,7 @@ test('đường đi: xong nhà này mới mở nhà kế, đi hết được c�
       const ms=missionsOf(TOPICS.find(t=>t.id===r.next.topic[k])).filter(x=>!isDone(st,x.id)); assert.ok(ms.length);
       for(const x of ms){assert.equal(route(st,k).next.id,r.next.id); st=finishRound(st,x,{},null,1)}
     }
-    assert.equal(seen.length,21); assert.equal(route(st,k).open.size,places.length);
+    assert.equal(seen.length,55); assert.equal(route(st,k).open.size,places.length);
   }
-  const old={...kid('gao'),done:['body-0','hobbies-gao-0']}, r=route(old,'gao'); assert.equal(r.next.id,'home'); assert.deepEqual([...r.open],['home','clinic','stage']); assert.ok(!route({...old,done:['zoo-gao-0']},'gao').open.has('unicorn')); // dữ liệu cũ vẫn vào lại được chỗ đã xong
+  const old={...kid('gao'),done:['add1000-gao-0','add1000-gao-1','body-0']}, r=route(old,'gao'); assert.equal(r.next.id,'home'); assert.deepEqual([...r.open],['home','kitchen']); assert.ok(!route({...old,done:['zoo-gao-0']},'gao').open.has('unicorn')); // dữ liệu cũ vẫn vào lại được chỗ đã xong
 });

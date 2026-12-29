@@ -1,53 +1,21 @@
 // Bài toán theo sách Toán 1 (Bắp) và Toán 3 (Gạo), Kết nối tri thức. Câu hỏi và đáp án đọc bằng tiếng Anh,
 // ghép từ các đoạn ngắn trong VOICE. Không đụng tới màn hình, mathView và optView chỉ trả về HTML.
-const SMALL='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
-const TENS=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
-// Số thành các đoạn đọc, dùng cho 0 tới 9999: 345 → three hundred, and, forty, five
-export function numWords(n){
-  if(n<20) return [SMALL[n]];
-  if(n<100) return [TENS[Math.floor(n/10)],...n%10?[SMALL[n%10]]:[]];
-  const big=n>=1000, unit=big?1000:100, rest=n%unit;
-  return [SMALL[Math.floor(n/unit)]+(big?' thousand':' hundred'),...rest?[...rest<100?['and']:[],...numWords(rest)]:[]];
-}
-
-const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-const int=(rng,a,b)=>a+Math.floor(rng()*(b-a+1));
-const mix=(list,rng)=>{const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]} return a};
-const pick=(list,rng)=>list[Math.floor(rng()*list.length)];
-const show=n=>n>=1000?`${Math.floor(n/1000)} ${String(n%1000).padStart(3,'0')}`:String(n);
-
-// Đáp án đúng cùng các số sai hợp lý, thiếu thì lấy thêm số gần đó.
-function near(answer,wrong,count,rng,min=0,max=Infinity){
-  const ok=n=>Number.isInteger(n)&&n!==answer&&n>=min&&n<=max, out=[...new Set(wrong.filter(ok))].slice(0,count-1);
-  for(let d=1;out.length<count-1;d++) for(const n of mix([answer-d,answer+d],rng)) if(out.length<count-1&&ok(n)&&!out.includes(n)) out.push(n);
-  return mix([answer,...out],rng);
-}
-// Lấy đủ 10 câu không trùng: nửa đầu từ nhóm dễ, nửa sau từ nhóm khó.
-const steps=(easy,hard,rng,n=5)=>[...mix(easy,rng).slice(0,n),...mix(hard,rng).slice(0,10-n)];
-// Sinh câu ngẫu nhiên tới khi đủ 10 câu khác nhau. make(i) nhận thứ tự câu để tăng dần độ khó.
-function unique(make){
-  const out=[], seen=new Set();
-  while(out.length<10){const q=make(out.length); if(!seen.has(q.key)){seen.add(q.key); out.push(q)}}
-  return out;
-}
+import {numWords,range,int,mix,pick,show,near,steps,unique,bap,gao,SHAPES,clockVi,clockEn,hhmm,pic,heap,box,sum,label,SHAPE,shape} from './mathkit.js';
+import * as lop1 from './math1b.js';
+import * as lop3 from './math3a.js';
+import * as hinh from './math3b.js';
+export {numWords};
 
 // ---- Toán 1 ----
-const bap=(q,wrong,rng,max=20)=>({...q,options:near(q.answer,wrong,3,rng,0,max)});
 const addPic=img=>(a,b,rng)=>bap({t:'add',a,b,img,vi:`${a} cộng ${b} bằng mấy?`,say:[...numWords(a),'plus',...numWords(b)],answer:a+b,why:`${a} + ${b} = ${a+b}`,after:numWords(a+b),key:`${a}+${b}`},mix([a+b-1,a+b+1],rng),rng);
 const subPic=img=>(a,b,rng)=>bap({t:'sub',a,b,img,vi:`${a} trừ ${b} bằng mấy?`,say:[...numWords(a),'minus',...numWords(b)],answer:a-b,why:`${a} - ${b} = ${a-b}`,after:numWords(a-b),key:`${a}-${b}`},mix([a-b-1,a-b+1,b],rng),rng);
 const pairs=(lo,hi)=>range(lo,hi).flatMap(s=>range(1,s-1).map(a=>[a,s-a]));
 const takes=(lo,hi)=>range(lo,hi).flatMap(a=>range(1,a-1).map(b=>[a,b]));
-const SHAPES={circle:'hình tròn',square:'hình vuông',triangle:'hình tam giác',rectangle:'hình chữ nhật'};
 const OBJECTS=[['clock','circle','Đồng hồ'],['plate','circle','Cái đĩa'],['coin','circle','Đồng xu'],['gift','square','Hộp quà'],['tile','square','Viên gạch hoa'],['flag','triangle','Lá cờ'],['pizza','triangle','Miếng pizza'],['roof','triangle','Mái nhà'],['door','rectangle','Cánh cửa'],['ruler','rectangle','Cây thước']];
 
 // ---- Toán 3 ----
-const gao=(q,wrong,rng,min=1)=>({...q,options:near(q.answer,wrong,4,rng,min)});
 const times=(k,a,b,rng)=>gao({t:'sum',text:`${a} × ${b}`,vi:`${a} × ${b} bằng bao nhiêu?`,say:[...numWords(a),'times',...numWords(b)],answer:a*b,why:`${a} × ${b} = ${a*b}`,after:numWords(a*b),key:`${a}x${b}`},mix([a*b+k,a*b-k,a*b+1,a*b-2,a*b+10],rng),rng);
 const table=k=>rng=>{const row=(list)=>list.flatMap(b=>[[k,b],...b!==k?[[b,k]]:[]]); return steps(row([2,3,4,5]),row([6,7,8,9]),rng).map(([a,b])=>times(k,a,b,rng))};
-const clockVi=(h,m)=>m?`${h} giờ ${m} phút`:`${h} giờ`;
-const clockEn=(h,m)=>[...numWords(h),...m===0?['o\'clock']:m<10?['oh',...numWords(m)]:numWords(m)];
-const hhmm=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
-
 // Bài toán có lời văn: câu tiếng Anh thật dễ, bên dưới là câu tiếng Việt.
 const PROBLEMS=[
   {op:'+',ask:'How many in all?',en:(a,b)=>`Gạo has ${a} stickers. Bắp has ${b} stickers.`,vi:(a,b)=>`Gạo có ${a} hình dán, Bắp có ${b} hình dán. Cả hai bé có bao nhiêu hình dán?`},
@@ -64,10 +32,10 @@ const PROBLEMS=[
   {op:':',ask:'How many for each?',en:(a,b)=>`${a} cakes on ${b} plates.`,vi:(a,b)=>`Xếp đều ${a} cái bánh lên ${b} đĩa. Mỗi đĩa có bao nhiêu cái?`}
 ];
 
-const SKILLS={
+const BASE={
   count(rng){
     const food=mix(['egg','cookie','fish','cake','bread','apple'],rng);
-    return steps(range(1,5),range(6,10),rng).map((n,i)=>bap({t:'count',n,img:food[i%food.length],vi:'Có mấy món nè?',say:['How many?'],answer:n,why:`Đếm từng món: có ${n} món.`,after:numWords(n),key:'n'+n},mix([n-1,n+1],rng),rng,10));
+    return mix([...mix(range(1,5),rng).slice(0,4),0],rng).concat(mix(range(6,10),rng)).map((n,i)=>bap({t:'count',n,img:food[i%food.length],vi:'Có mấy món nè?',say:['How many?'],answer:n,why:n?`Đếm từng món: có ${n} món.`:'Đĩa trống trơn, không có món nào: 0.',after:numWords(n),key:'n'+n},mix([n-1,n+1],rng),rng,10));
   },
   hear:rng=>steps(range(1,5),range(6,10),rng).map(n=>({...bap({t:'hear',vi:'Bé nghe thấy số mấy?',say:numWords(n),answer:n,why:`${numWords(n)[0]} là số ${n}.`,after:numWords(n),key:'n'+n},[],rng,10),options:mix([n,...mix(range(n<6?1:4,n<6?6:10).filter(x=>x!==n),rng).slice(0,2)],rng)})),
   groups(rng){
@@ -80,7 +48,7 @@ const SKILLS={
     });
   },
   signs:rng=>unique(i=>{
-    const [lo,hi]=i<4?[1,5]:i<8?[3,10]:[10,20], same=i===3||i===6, a=int(rng,lo,hi); let b=a; while(!same&&b===a) b=int(rng,lo,hi);
+    const [lo,hi]=i<4?[1,5]:i<8?[3,10]:[0,10], same=i===3||i===6, a=int(rng,lo,hi); let b=a; while(!same&&b===a) b=int(rng,lo,hi);
     const answer=a>b?'>':a<b?'<':'=';
     return {t:'signs',a,b,vi:'Đặt dấu nào vào ô trống?',say:[...numWords(a),'and',...numWords(b)],options:['>','=','<'],answer,why:a===b?`${a} bằng ${b}.`:`${a} ${a>b?'lớn':'bé'} hơn ${b}.`,
       after:[...numWords(a),{'>':'is bigger than','<':'is smaller than','=':'is equal to'}[answer],...numWords(b)],key:`${a}?${b}`};
@@ -159,17 +127,13 @@ const SKILLS={
     return {t:'clock',h,m,vi:'Đồng hồ chỉ mấy giờ?',say:['What time is it?'],options:mix([...all],rng),answer,why:`Kim dài chỉ số ${m/5||12}: ${clockVi(h,m)}.`,after:clockEn(h,m),key:answer};
   })
 };
+// Phần còn lại của chương trình nằm ở các file riêng.
+const PARTS=[lop1,lop3,hinh], SKILLS=Object.assign({},BASE,...PARTS.map(p=>p.SKILLS));
+export const CLIPS=PARTS.flatMap(p=>p.CLIPS);
 export const SKILL_IDS=Object.keys(SKILLS);
 export const makeMath=(skill,rng=Math.random)=>SKILLS[skill](rng);
 
 // ---- Hình vẽ ----
-const pic=(name,cls='')=>`<img class="${cls}" src="img/${name}.svg" alt="">`;
-// Nhiều hình thì xếp hàng 5 cho dễ đếm
-const heap=(n,img,off=0)=>`<div class="m-heap ${n>5?'m-many':''}">${range(1,n).map(i=>pic(img,i>n-off?'m-off':'')).join('')}</div>`;
-const box='<i class="m-box">?</i>';
-const sum=(...parts)=>`<div class="m-sum">${parts.map(p=>p===null?box:`<span>${p==='-'?'−':p}</span>`).join('')}</div>`;
-const label=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="800" fill="#a81955">${t}</text>`;
-
 export function clockFace(h,m){
   const hand=(a,n,wide,c)=>`<path d="M60 60L${(60+n*Math.sin(a)).toFixed(1)} ${(60-n*Math.cos(a)).toFixed(1)}" stroke="${c}" stroke-width="${wide}" stroke-linecap="round"/>`, turn=Math.PI*2;
   return `<svg class="m-clock" viewBox="0 0 120 120" role="img" aria-label="Đồng hồ"><circle cx="60" cy="60" r="57" fill="#ff8fb5"/><circle cx="60" cy="60" r="51" fill="#fff"/>
@@ -177,8 +141,6 @@ export function clockFace(h,m){
     ${range(1,12).map(i=>`<text x="${(60+37*Math.sin(i/12*turn)).toFixed(1)}" y="${(64.5-37*Math.cos(i/12*turn)).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#5b2142">${i}</text>`).join('')}
     ${hand((h%12+m/60)/12*turn,20,6,'#d42a70')}${hand(m/60*turn,30,4,'#6d59c4')}<circle cx="60" cy="60" r="4.500" fill="#5b2142"/></svg>`;
 }
-const SHAPE={circle:'<circle cx="50" cy="35" r="30" fill="#ff8fb5"/>',square:'<rect x="22" y="7" width="56" height="56" rx="3" fill="#a693ea"/>',triangle:'<path d="M50 6L84 63H16z" fill="#ffc93d" stroke="#ffc93d" stroke-width="4" stroke-linejoin="round"/>',rectangle:'<rect x="8" y="14" width="84" height="42" rx="3" fill="#7cc48a"/>'};
-const shape=s=>`<svg class="m-shape" viewBox="0 0 100 70" role="img" aria-label="${SHAPES[s]}">${SHAPE[s]}</svg>`;
 const OBJ={
   clock:'<circle cx="50" cy="50" r="44" fill="#8fd0c0"/><circle cx="50" cy="50" r="36" fill="#fff"/><path d="M50 28v22l14 10" fill="none" stroke="#5b2142" stroke-width="5" stroke-linecap="round"/>',
   plate:'<circle cx="50" cy="50" r="45" fill="#bfe0ff"/><circle cx="50" cy="50" r="30" fill="#e6f3ff"/>',
@@ -205,7 +167,7 @@ const fence=(a,b)=>{
 };
 
 const VIEW={
-  count:q=>heap(q.n,q.img),
+  count:q=>q.n?heap(q.n,q.img):'<div class="m-heap m-none"></div>',
   hear:q=>`<div class="m-hear" lang="en">${q.say[0]}</div>`,
   groups:q=>`<div class="m-two">${heap(q.a,q.img)}${heap(q.b,q.img)}</div>`,
   signs:q=>sum(q.a,null,q.b),
@@ -223,8 +185,10 @@ const VIEW={
   missing:q=>sum(q.left,q.op,q.right,'=',q.end),
   story:q=>`<div class="m-story"><p lang="en">${q.en}</p><small>${q.line}</small></div>`
 };
+Object.assign(VIEW,...PARTS.map(p=>p.VIEW)); const OPT=Object.assign({},...PARTS.map(p=>p.OPT));
 export const mathView=q=>`<div class="m-view m-t-${q.t}">${VIEW[q.t](q)}</div>`;
 export function optView(q,o){
+  if(OPT[q.t]) return OPT[q.t](q,o);
   if(SHAPE[o]) return shape(o);
   if(q.t==='groups') return `<span class="m-side m-${o}">${o==='same'?'<b>=</b><small>bằng nhau</small>':`<b>${o==='left'?'←':'→'}</b><small>${o==='left'?'bên trái':'bên phải'}</small>`}</span>`;
   if(q.t==='clock'&&typeof o==='number') return `<span class="m-num">${o} <small>giờ</small></span>`;

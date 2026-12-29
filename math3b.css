@@ -1,0 +1,51 @@
+/* Hình vẽ toán 3: hình học, đo lường, tiền, lịch, số liệu. HTML do js/math3b.js tạo ra. */
+.m-b-pic{width:min(100%,430px);height:auto;max-height:clamp(120px,23vh,210px);display:block}
+.m-b-o{height:clamp(54px,10vh,92px);max-width:100%;display:block}
+.m-b-row{display:flex;align-items:center;justify-content:center;gap:14px;max-width:100%}
+.m-b-tool{height:clamp(48px,9vh,76px);flex:none}
+.m-b-word{font-size:clamp(25px,4.6vh,42px)}
+.m-b-thing{height:clamp(72px,14vh,124px);width:auto;flex:none}
+.q img.m-b-thing{height:clamp(72px,14vh,124px);animation:none}
+.m-b-story{text-align:center}
+.m-b-story p{font-size:21px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px}
+.m-b-story .m-b-row p{display:block}.m-b-story .m-box{display:inline-grid;font-size:.9em;vertical-align:middle}
+.m-b-story .m-b-thing,.q .m-b-story img.m-b-thing{height:clamp(56px,10vh,90px)}
+/* Phân số */
+.m-b-frac{display:inline-grid;justify-items:center;flex:none;font-size:27px;line-height:1.1;color:var(--rose-d)}
+.m-b-frac b{font-weight:800;padding:0 9px}
+.m-b-frac b+b{border-top:3px solid currentColor}
+.m-view .m-b-frac{font-size:clamp(34px,6.4vh,54px)}
+.m-heap.m-b-few{display:grid;grid-template-columns:repeat(var(--n),auto);gap:5px 7px;padding:8px 10px;--pic:clamp(23px,4.2vh,38px)}
+.m-b-conv{font-size:clamp(22px,4.2vh,36px);gap:8px}
+/* Lịch, bảng, biểu đồ tranh */
+.m-b-cal{border-collapse:separate;border-spacing:0;background:var(--card);border-radius:14px;box-shadow:0 4px 0 var(--line);padding:0 6px 3px;text-align:center;font-size:15px;line-height:1.22;font-weight:700;font-variant-numeric:tabular-nums}
+.m-b-cal caption{background:var(--rose);color:#fff;border-radius:14px 14px 0 0;font-weight:800;padding:1px}
+.m-b-cal td,.m-b-cal th{width:42px;padding:0}
+.m-b-cal th{color:#6d59c4;font-size:14px}.m-b-cal td:last-child,.m-b-cal th:last-child{color:var(--rose)}
+.m-b-table{border-collapse:separate;border-spacing:3px;font-size:18px;line-height:1.15;font-weight:700;text-align:center}
+.m-b-table th,.m-b-table td{background:var(--card);border-radius:10px;padding:8px 6px;min-width:50px}
+.m-b-table tr:first-child th{background:#e4dcff}.m-b-table th:first-child{background:#ffc9db;max-width:92px;font-size:16px}
+.m-b-table td{font-size:23px;font-weight:800;color:var(--rose-d)}
+.m-b-chart{background:var(--card);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:6px 14px;display:grid;gap:3px;justify-items:start}
+.m-b-chart div{display:flex;align-items:center;gap:8px}.m-b-chart b{width:52px;text-align:left;font-size:17px;font-weight:800}
+.m-b-chart span{display:flex;gap:5px}.q .m-b-chart img{height:clamp(25px,4.4vh,38px);width:clamp(25px,4.4vh,38px);animation:none}
+.m-b-chart small{justify-self:center;display:flex;align-items:center;gap:5px;font-size:16px;font-weight:700;color:#6d59c4}.q .m-b-chart small img{height:22px;width:22px}
+.q .m-b-chart:has(div:nth-of-type(4)) span img{height:clamp(22px,3.8vh,34px);width:clamp(22px,3.8vh,34px)}
+/* Tiền */
+.m-b-note{width:clamp(100px,15vh,140px);display:block;flex:none}
+.m-b-notes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:440px}
+.m-b-tag{display:grid;justify-items:center;gap:4px;background:var(--card);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:6px 10px}
+.q .m-b-tag img{height:clamp(48px,9vh,80px);width:auto;animation:none}.m-b-tag b{font-size:17px;font-weight:800;color:var(--rose-d);white-space:nowrap}
+.m-b-give{display:grid;justify-items:center;gap:4px}.m-b-give small{font-size:17px;font-weight:700}
+.m-num.m-b-cash{font-size:24px}.m-num.m-b-cash small{font-size:16px}
+.m-b-set{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.m-b-set{max-width:100%}.m-b-set .m-b-note{width:clamp(60px,9.6vh,92px)}
+/* Bóng và chữ trong nút trả lời */
+.m-b-unit{display:grid;justify-items:center;line-height:1.05}.m-b-unit b{font-size:27px;font-weight:800}.m-b-unit small{font-size:15px;font-weight:700}
+.m-b-ball{height:clamp(42px,7vh,64px);flex:none}
+.m-b-text{font-size:17px;font-weight:700;line-height:1.15;text-wrap:balance}.m-b-text.m-b-big{font-size:21px}
+@media(max-height:700px) and (orientation:portrait){.m-b-story p{font-size:18px}.m-b-text{font-size:16px}.m-b-text.m-b-big{font-size:19px}.m-num.m-b-cash{font-size:21px}.m-b-table th,.m-b-table td{padding:6px 5px}}
+@media(max-height:480px){.m-b-story p{font-size:17px}.m-b-text{font-size:15px}.m-b-text.m-b-big{font-size:18px}.m-num.m-b-cash{font-size:19px}.m-b-cal{font-size:14px;line-height:1.15}.m-b-o{height:42px}}
+@media(min-width:700px) and (min-height:701px){.m-b-text{font-size:20px}.m-b-text.m-b-big{font-size:25px}}
+@media(max-height:700px) and (orientation:portrait){.opts .m-b-frac{font-size:22px;line-height:1.05}}
+@media(max-height:480px){.opts .m-b-frac{font-size:17px;line-height:1}.opts .m-b-frac b+b{border-top-width:2px}.m-t-bpart svg,.m-t-bfrac svg,.m-t-bsome svg{max-height:62px}}
+@media(max-height:480px){.m-b-chart>div{line-height:1;padding-top:2px;padding-bottom:2px}.q .m-b-chart img,.q .m-b-chart:has(div:nth-of-type(4)) span img{height:17px;width:17px}.m-b-chart{gap:1px;padding-top:4px;padding-bottom:4px}}

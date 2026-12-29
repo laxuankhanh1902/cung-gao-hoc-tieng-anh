@@ -1,6 +1,7 @@
 // Phòng của Gạo và phòng của Bắp, khung 360 x 420. Nền vẽ rộng hơn khung để không hở mép.
 import {svg,kid,roomItem,dinoAt,heart,flower} from './kids.js';
 import {cat} from './art.js';
+import {ROOM_PUT2} from './gifts2.js';
 
 const glow='<g class="glow"><circle cy="2" r="62" fill="#fff2b8" opacity=".55"/></g>';
 const table=c=>`<path d="M-34 50h68v8h-68zM-26 58h7v44h-7zM19 58h7v44h-7z" fill="${c}"/>`;
@@ -11,6 +12,8 @@ const people=(who,wear,bed,bow)=>`
   ${pet('vang',-6,254,bow,'b2')}${pet('mimi',264,250,bow,'')}${pet('cun',188,270,bow,'b2')}`;
 const dots=f=>Array.from({length:160},(_,i)=>f(-380+(i%20)*60+(Math.floor(i/20)%2)*30,228-Math.floor(i/20)*66,i)).join('');
 const put=(on,id,x,y,s=1)=>on.includes(id)?`<g transform="translate(${x} ${y}) scale(${s})">${roomItem[id]}</g>`:'';
+// Đồ chung của hai phòng, vẽ theo lớp: tuong, sau, truoc
+const more=(who,on,lop)=>ROOM_PUT2.filter(r=>r.lop===lop).map(r=>put(on,r.id,...r[who])).join('');
 
 const gaoRoom=({wear,on,bow})=>`
   <rect x="-400" y="-600" width="1160" height="910" fill="#ffd0e0"/>
@@ -23,10 +26,13 @@ const gaoRoom=({wear,on,bow})=>`
   <path d="M180 34v110M122 94h116" stroke="#fff" stroke-width="5"/>
   <path d="M100 26h160" stroke="#f7cf73" stroke-width="7" stroke-linecap="round"/><path d="M104 28q44 50 8 134-14 4-22 0 6-80 0-134zM256 28q-44 50-8 134 14 4 22 0-6-80 0-134z" fill="#ff8fb5"/>
   <g transform="translate(286 ${on.includes('dollhouse')?74:176})"><rect x="-6" y="40" width="86" height="8" rx="4" fill="#d99a72"/><rect x="0" y="6" width="12" height="34" rx="2" fill="#a693ea"/><rect x="14" y="0" width="12" height="40" rx="2" fill="#ffd86b"/><rect x="28" y="10" width="12" height="30" rx="2" fill="#ff6f9c"/><path d="M52 40q-4-24 10-24t10 24z" fill="#fff"/>${flower(62,8,1)}</g>
+  ${more('gao',on,'tuong')}
   <ellipse cx="180" cy="386" rx="150" ry="28" fill="#fff"/><ellipse cx="180" cy="386" rx="128" ry="21" fill="#ffdeea"/>
   ${put(on,'dollhouse',290,318,1.05)}${put(on,'vanity',46,350)}
   <g transform="translate(46 246)">${on.includes('vanity')?'':table('#d99a72')}${on.includes('heartlamp')?glow+roomItem.heartlamp:''}</g>
-  ${people('gao',wear,on.includes('catbed')?roomItem.catbed:'',bow)}`;
+  ${more('gao',on,'sau')}
+  ${people('gao',wear,on.includes('catbed')?roomItem.catbed:'',bow)}
+  ${more('gao',on,'truoc')}`;
 
 const foot='<ellipse cy="3" rx="6" ry="5.500"/><circle cx="-6" cy="-5" r="2.600"/><circle cy="-7.500" r="2.600"/><circle cx="6" cy="-5" r="2.600"/>';
 const shine=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10Q1.500-1.500 10 0 1.500 1.500 0 10-1.500 1.500-10 0-1.500-1.500 0-10z" fill="#ffe28a"/>`;
@@ -47,9 +53,12 @@ const bapRoom=({wear,on,bow})=>`
   ${on.includes('rocket')?put(on,'rocket',326,188):car}
   ${on.includes('trainset')?`<path d="M-4 184h96v8H-4z" fill="#c98a55"/>${put(on,'trainset',46,183)}`:''}
   <ellipse cx="180" cy="386" rx="150" ry="28" fill="#6fbf86"/><ellipse cx="180" cy="386" rx="128" ry="21" fill="#a9e0b0"/>
+  ${more('bap',on,'tuong')}
   ${put(on,'volcanotoy',292,322)}
   <g transform="translate(46 246)">${table('#c98a55')}${on.includes('dinolamp')?glow+roomItem.dinolamp:''}</g>
-  ${people('bap',wear,on.includes('catbed2')?roomItem.catbed2:'',bow)}`;
+  ${more('bap',on,'sau')}
+  ${people('bap',wear,on.includes('catbed2')?roomItem.catbed2:'',bow)}
+  ${more('bap',on,'truoc')}`;
 
 export function room(who,{wear,on,bow}={}){
   const o={wear:wear||{},on:on||[],bow:Array.isArray(bow)?bow:bow?['bow']:[]};

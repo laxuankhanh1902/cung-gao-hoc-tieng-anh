@@ -1,3 +1,4 @@
+import {WARDROBE2} from './gifts2.js';
 // Tủ đồ. slot: mỗi bé chỉ mặc một món cho mỗi slot outfit/head/neck/hand. Món slot 'room' bày được nhiều món.
 // slot 'pet' là đồ của mèo và cún, mỗi bạn chỉ một món cho mỗi part head/neck/body. Cả hai bé đều sưu tập được.
 // free: có sẵn từ đầu, các món còn lại là quà khi làm xong nhiệm vụ mới.
@@ -102,6 +103,7 @@ export const WARDROBE=[
     ['mimi','body','mimidino','Bộ khủng long cho Mimi mèo'],['mimi','body','mimiice','Váy băng giá cho Mimi mèo'],['mimi','body','mimibee','Bộ ong cho Mimi mèo'],
     ['vang','body','vangdino','Bộ khủng long cho Hạt Tiêu'],['vang','body','vangbat','Siêu nhân dơi Hạt Tiêu'],['vang','head','vanglion','Bờm sư tử cho Hạt Tiêu'],
     ['cun','body','cundino','Bộ khủng long cho Mimi cún'],['cun','body','cunhero','Siêu nhân Mimi cún'],['cun','body','cunshark','Bộ cá mập cho Mimi cún']
-  ].map(([pet,part,id,name])=>({id,kid:'both',slot:'pet',pet,part,name}))
+  ].map(([pet,part,id,name])=>({id,kid:'both',slot:'pet',pet,part,name})),
+  ...WARDROBE2 // đợt quà thứ hai, hình vẽ cũng nằm trong js/gifts2.js
 ];
 export const SINGLE=['outfit','head','neck','hand'];

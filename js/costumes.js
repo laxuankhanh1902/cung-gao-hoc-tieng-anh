@@ -1,3 +1,4 @@
+import {OUTFITS2} from './gifts2.js';
 // Bộ đồ hoá trang cả người cho Gạo và Bắp. Khung vẽ 320 x 460, giống kids.js.
 // Thứ tự lớp: back → đầu và mặt của bé → body → front → món cầm tay.
 const INK='#4a2338', SKIN='#ffe3d1', SKIN_D='#f6c3ab';
@@ -195,7 +196,7 @@ const santa={hood:false,crown:santaHat,
     `<path d="M118 214q42 24 84 0 14 2 12 14-2 10-12 11-42 20-84 0-12-3-12-13 0-10 12-12z" fill="#fff" stroke="#e6ebf2" stroke-width="2"/>${at(160,246,1,'<circle r="10" fill="#ffd45c" stroke="#e0a51d" stroke-width="2.500"/><path d="M-6 2h12M0 3v6" stroke="#a87410" stroke-width="2.500" stroke-linecap="round"/>')}`,
   front:()=>santaHat};
 
-const RAW={dinosuit:dino,bathero:bat,icequeen:ice,herogirl:hero,fairy,sharksuit:shark,bearsuit:bear,beesuit:bee,tigersuit:tiger,penguinsuit:penguin,frogsuit:frog,snowman,santa};
+const RAW={dinosuit:dino,bathero:bat,icequeen:ice,herogirl:hero,fairy,sharksuit:shark,bearsuit:bear,beesuit:bee,tigersuit:tiger,penguinsuit:penguin,frogsuit:frog,snowman,santa,...OUTFITS2};
 
 export const COSTUMES=Object.fromEntries(Object.entries(RAW).map(([id,k])=>[id,{
   hood:k.hood, back:kid=>k.tail(kid)+k.hb(kid), body:kid=>k.body(kid,false), front:kid=>k.front(kid)

@@ -1,5 +1,6 @@
 import {petIcon} from './petwear.js';
 import {COSTUMES,costumeIcon} from './costumes.js';
+import {DRESS2,G_HEAD2,NECK2,G_HAND2,B_HEAD2,B_NECK2,B_HAND2,SUIT_HAND2,ROOM2,ICON2} from './gifts2.js';
 // Hai bé Gạo và Bắp cùng quần áo, phụ kiện. Khung vẽ của mỗi bé là 320 x 460.
 export const svg=(w,h,inner,cls='',label='')=>`<svg class="${cls}" preserveAspectRatio="${cls==='room'?'xMidYMax meet':'xMidYMid meet'}" viewBox="0 0 ${w} ${h}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${inner}</svg>`;
 let uid=0;
@@ -195,7 +196,7 @@ const GAO={
   princess:{draw:princess,bows:'#ff6f9c'}, mermaid:{draw:mermaid,bows:'#a67fe0'}, aodai:{draw:aodai,bows:'#ff6f9c'},
   ballet:{draw:ballet,bows:'#ff9dbd'}, snow:{draw:snow,bows:'#7dbdec',back:snowBack}, unicorn:{draw:unicorn,bows:'#a693ea',back:unicornBack},
   cupcake:{draw:cupcake,bows:'#6cc4b0'}, sakura:{draw:sakura,bows:'#ff7fab'}, butterfly:{draw:butterfly,bows:'#8f7be6',back:wings},
-  rainbow:{draw:rainbow,bows:'#ffb47a'}, starlight:{draw:starlight,bows:'#ffd35c'}, baba:{draw:baba,bows:'#ff7fab'}
+  rainbow:{draw:rainbow,bows:'#ffb47a'}, starlight:{draw:starlight,bows:'#ffd35c'}, baba:{draw:baba,bows:'#ff7fab'},...DRESS2
 };
 
 /* ---------- Phụ kiện của Gạo. Món cầm tay vẽ quanh bàn tay ở (0,0) ---------- */
@@ -227,11 +228,11 @@ const fanArt=`<path d="M0 6L-52-28A62 62 0 0 1 52-28z" fill="#ffc6da" stroke="#f
 const canopy=`<g fill="#fff" stroke="#ffc6da" stroke-width="2">${Array.from({length:16},(_,i)=>`<circle cx="${(90*Math.cos(i*Math.PI/8)).toFixed(1)}" cy="${(90*Math.sin(i*Math.PI/8)).toFixed(1)}" r="17"/>`).join('')}</g><circle r="92" fill="#ffc0d8"/>${[0,2,4,6].map(i=>`<path transform="rotate(${i*45})" d="M0 0L85-35.200A92 92 0 0 1 85 35.200z" fill="#ffdbe8"/>`).join('')}<circle r="74" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>${Array.from({length:8},(_,i)=>flower(Math.round(56*Math.cos(i*Math.PI/4+.4)),Math.round(56*Math.sin(i*Math.PI/4+.4)),.9,'#ff8fb5')).join('')}<circle r="7" fill="#f0b93a"/>`;
 const crook='<path d="M0-30V34q0 12 9 12t9-10" fill="none" stroke="#c98a55" stroke-width="6" stroke-linecap="round"/>';
 const bangle=(x,y,r)=>at(x,y,1,`<ellipse rx="13" ry="5.500" fill="none" stroke="#f0b93a" stroke-width="4.500"/><g stroke="#fff" stroke-width="1.200"><circle cx="-9" cy="4" r="4" fill="#ff5f8f"/><circle cx="0" cy="6" r="4.500" fill="#8fd0f5"/><circle cx="9" cy="4" r="4" fill="#c9a4f5"/></g>`,r);
-const G_HEAD={flowerband,crown,tiara,catears,starclip,nonla,bigbow}, NECK={pearl,heartneck,ruby,starneck,ribbon};
+const G_HEAD={flowerband,crown,tiara,catears,starclip,nonla,bigbow,...G_HEAD2}, NECK={pearl,heartneck,ruby,starneck,ribbon,...NECK2};
 // [hình, góc xoay khi mặc hoodie, góc xoay khi mặc váy]
-const G_HAND={wand:[wand,20,34],bag:[bag,0,0],bouquet:[bouquet,6,14],fan:[fanArt,14,22],parasol:[crook,-9,-9]};
+const G_HAND={wand:[wand,20,34],bag:[bag,0,0],bouquet:[bouquet,6,14],fan:[fanArt,14,22],parasol:[crook,-9,-9],...G_HAND2};
 // Màu găng tay của vài bộ hoá trang
-const SUIT_HAND={snowman:'#ff6b7f',santa:'#4fa765',icequeen:'#94a6d6',herogirl:'#ffd45c'};
+const SUIT_HAND={snowman:'#ff6b7f',santa:'#4fa765',icequeen:'#94a6d6',herogirl:'#ffd45c',...SUIT_HAND2};
 const pick=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 const steth=`<path d="M122 232q2 44 38 44t38-44" fill="none" stroke="#7d6bd0" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="284" r="12" fill="#f7cf73" stroke="#7d6bd0" stroke-width="5"/>`;
 
@@ -403,7 +404,7 @@ const pilot=`<path d="M70 150Q62 34 160 34t90 116q-2 30-16 42-10-2-10-16 4-66-64
 const wizard=`<path d="M92 98Q124 48 140-2q8-26 46-34 10 0 4 8-16 6-14 20 12 58 52 106z" fill="#6a55cf"/><path d="M96 92q64-22 128 0l6 14q-70-24-140 0z" fill="#ffd23f"/><path d="M40 118q8-20 54-24 66-10 132 0 46 4 54 24-6 12-24 6-96-34-192 0-18 6-24-6z" fill="#5443b0"/>${star(150,58,1.2,'#ffe28a')}${star(184,70,.7,'#ffe28a')}${star(160,14,.8,'#ffe28a')}${twinkle(124,78,.7)}${twinkle(174,36,.7)}`;
 const goldcrown=at(160,84,1.12,`<g transform="translate(-160 -84)">${crownArt(`<path d="M160 50l10 12-10 12-10-12z" fill="#e8453f" stroke="#fff" stroke-width="2"/><g fill="#e8453f"><circle cx="102" cy="35" r="5"/><circle cx="141" cy="21" r="5"/><circle cx="179" cy="21" r="5"/><circle cx="218" cy="35" r="5"/></g>`,'#3f86d8')}</g>`);
 const hardhat=`<path d="M84 106Q82 34 160 34t76 72z" fill="#ffc72e"/><path d="M144 34h32v66h-32z" fill="#ffe07a"/><path d="M112 48q-12 20-12 50M208 48q12 20 12 50" fill="none" stroke="#f0a92e" stroke-width="5" stroke-linecap="round"/><path d="M66 112q4-12 28-16 66-12 132 0 24 4 28 16-2 10-16 7-78-26-156 0-14 3-16-7z" fill="#ffc72e" stroke="#f0a92e" stroke-width="3"/><circle cx="160" cy="70" r="17" fill="#fff"/>${dinoAt(159,73,.44)}`;
-const B_HEAD={cap,dinohat,pilot,wizard,goldcrown,helmet:hardhat}, B_HEADBACK={dinohat:dinohatBack,pilot:pilotBack};
+const B_HEAD={cap,dinohat,pilot,wizard,goldcrown,helmet:hardhat,...B_HEAD2}, B_HEADBACK={dinohat:dinohatBack,pilot:pilotBack};
 
 const capeBack=`<path d="M116 212Q58 316 50 420q28 14 54 4 28 12 56 4 28 8 56-4 26 10 54-4-8-104-66-208z" fill="#e8453f"/><path d="M96 280q-16 60-18 140M224 280q16 60 18 140M130 380q-2 24-2 44M190 380q2 24 2 44" fill="none" stroke="#c4323a" stroke-width="4" stroke-linecap="round"/>`;
 const capeFront=`<path d="M108 218q52 32 104 0l4 12q-56 36-112 0z" fill="#e8453f" stroke="#fff" stroke-width="2.500"/>${star(160,242,1.05,'#ffd23f')}`;
@@ -412,7 +413,7 @@ const cord=c=>`<path d="M120 216q10 38 40 42 30-4 40-42" fill="none" stroke="${c
 const tooth=`${cord('#7a4a30')}<g stroke="#fff" stroke-width="1.500"><circle cx="134" cy="246" r="6" fill="#4fb3c8"/><circle cx="186" cy="246" r="6" fill="#4fb3c8"/><circle cx="146" cy="254" r="5" fill="#ff7a59"/><circle cx="174" cy="254" r="5" fill="#ff7a59"/></g><path d="M147 256q13-6 26 0 0 22-15 36-10-14-11-36z" fill="#fffaf0" stroke="#d8c4a0" stroke-width="2.500" stroke-linejoin="round"/><path d="M155 264q0 8 3 14" fill="none" stroke="#e6d6b8" stroke-width="3" stroke-linecap="round"/>`;
 const scarf=`<path d="M112 230Q76 230 54 256q-10 16-32 16 10 16 26 16-10 6-22 4 20 20 46 4 24-18 46-32z" fill="#ffb02e"/><path d="M104 238q-24 2-38 24" fill="none" stroke="#e8902a" stroke-width="4" stroke-linecap="round"/><path d="M106 216q54 34 108 0 8 12 2 24-56 32-112 0-6-12 2-24z" fill="#ffc72e"/><path d="M112 230q48 26 96 0" fill="none" stroke="#e8902a" stroke-width="3.500" stroke-linecap="round"/><circle cx="116" cy="238" r="11" fill="#ffb02e" stroke="#e8902a" stroke-width="2.500"/>`;
 const whistle=`${cord('#3f86d8')}<circle cx="160" cy="261" r="5" fill="none" stroke="#8f9db5" stroke-width="3"/><path d="M142 268h42v13h-13a15 15 0 1 1-29-3z" fill="#ff7a35" stroke="#d95a1c" stroke-width="2.500" stroke-linejoin="round"/><circle cx="156" cy="284" r="6" fill="#fff"/><path d="M168 268v7" stroke="#d95a1c" stroke-width="4"/>`;
-const B_NECK={cape:capeFront,medal,tooth,scarf,whistle};
+const B_NECK={cape:capeFront,medal,tooth,scarf,whistle,...B_NECK2};
 
 const magnifier=`<path d="M0 26V-22" stroke="#8a5636" stroke-width="12" stroke-linecap="round"/><path d="M0-22v-10" stroke="#ffd23f" stroke-width="9"/><circle cy="-60" r="29" fill="#d9f2ff" fill-opacity=".75" stroke="#ffb02e" stroke-width="8"/><path d="M-16-64q3-12 14-14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
 const hammer=`<path d="M0 34V-56" stroke="#b5764a" stroke-width="11" stroke-linecap="round"/><path d="M0 34V18" stroke="#e8453f" stroke-width="13" stroke-linecap="round"/><path d="M-30-72h32q26 0 40 20-18-6-38-4h-34q-6 0-6-8t6-8z" fill="#9fb0c8" stroke="#7486a3" stroke-width="3" stroke-linejoin="round"/><path d="M-22-66h20" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
@@ -423,7 +424,7 @@ const binoculars=`<path d="M-8-22h16v24H-8z" fill="#3f5a4c"/><path d="M-28 6l5-3
 const dinoegg=`<path d="M-24-44q-2-26 24-28 26 2 24 28z" fill="#6cc47a"/><path d="M-6-72l6-11 6 11z" fill="#ffb347"/><g fill="#fff"><circle cx="-9" cy="-55" r="7"/><circle cx="9" cy="-55" r="7"/></g><circle cx="-7.500" cy="-55" r="4" fill="${C.ink}"/><circle cx="10.500" cy="-55" r="4" fill="${C.ink}"/><path d="M-5-46q5 4 10 0" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/><path d="M-28-44l9 8 9-9 10 9 10-9 9 9 9-8q7 48-28 50-35-2-28-50z" fill="#fff3d6" stroke="#e0c898" stroke-width="2.500" stroke-linejoin="round"/><g fill="#8fd0c0"><circle cx="-14" cy="-20" r="6"/><circle cx="10" cy="-26" r="5"/><circle cx="14" cy="-8" r="5"/><circle cx="-4" cy="-6" r="4"/></g>`;
 const robotarm=`<path d="M-15 38L-13-6h26l2 44q-15 8-30 0z" fill="#8fa3c4" stroke="#7086ab" stroke-width="2.500"/><path d="M-15 26h30M-14 14h28" stroke="#5cc3d8" stroke-width="5"/><circle cy="-10" r="17" fill="#5b7fb5" stroke="#fff" stroke-width="2.500"/><circle cy="-10" r="6" fill="#ffd23f"/><path d="M-10-22q-20-14-12-38l10 4q-2 16 12 28zM10-22q20-14 12-38l-10 4q2 16-12 28z" fill="#c9d6ea" stroke="#7086ab" stroke-width="2.500" stroke-linejoin="round"/>`;
 // [hình, góc xoay]
-const B_HAND={magnifier:[magnifier,30],hammer:[hammer,22],shield:[shield,0],torch:[torch,38],sword:[sword,24],binoculars:[at(0,-14,1.15,binoculars),8],dinoegg:[dinoegg,8],robotarm:[robotarm,150]};
+const B_HAND={magnifier:[magnifier,30],hammer:[hammer,22],shield:[shield,0],torch:[torch,38],sword:[sword,24],binoculars:[at(0,-14,1.15,binoculars),8],dinoegg:[dinoegg,8],robotarm:[robotarm,150],...B_HAND2};
 
 // Bé Bắp: vẽ cùng khung với Gạo rồi thu nhỏ 88%, chân cùng mặt đất
 function bap({mood='happy',wear,doctor=false}={}){
@@ -464,7 +465,8 @@ export const roomItem={
   // núi lửa, rộng 112, cao 118
   volcanotoy:`<g fill="#fff" opacity=".9"><circle cx="-6" cy="-98" r="10"/><circle cx="8" cy="-106" r="12"/><circle cx="22" cy="-98" r="8"/></g><path d="M-10-76q-8-18-20-18M0-78v-16M10-76q8-16 20-16" fill="none" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/><path d="M-56 0Q-26-26-18-74q18 8 36 0Q26-26 56 0z" fill="#a8714f"/><path d="M-56 0q18-14 27-36l14 18 13-12 14 14 16-20Q38-14 56 0z" fill="#8a5636"/><path d="M-18-74q18-9 36 0 3 14 6 24-5 8-9 0-3-8-7 2 0 20-6 20t-5-16q-3-8-8 4-6 6-9-2-1-8 2-32z" fill="#ff6b35"/><ellipse cy="-74" rx="18" ry="5" fill="#ffd23f"/><path d="M-60 0H60" stroke="#5aa67a" stroke-width="8" stroke-linecap="round"/>${dinoAt(-36,-13,.42,'#4ba55c')}`,
   // tàu hỏa, rộng 92, cao 46
-  trainset:`<path d="M-46 0h92" stroke="#8a5636" stroke-width="4" stroke-linecap="round"/><path d="M20-8v-18h-6v-7h30v7h-4v18z" fill="#e8453f"/><rect x="25" y="-26" width="9" height="9" rx="2" fill="#dff1ff"/><path d="M2-22h18v16H2z" fill="#3f86d8"/><path d="M3-22q-10 1-10 8t10 8h2v-16z" fill="#2d6bb5"/><path d="M3-22v-9h7v9z" fill="#ffd23f"/><g fill="#fff"><circle cx="6" cy="-36" r="4"/><circle cx="13" cy="-41" r="5"/></g><path d="M-28-20h16v14h-16z" fill="#6cc47a"/><path d="M-46-20h15v14h-15z" fill="#ffb02e"/><circle cx="-20" cy="-22" r="5" fill="#ff7a59"/><circle cx="-39" cy="-22" r="5" fill="#a693ea"/><path d="M-32-9h42" stroke="#5b6b88" stroke-width="3"/><g fill="#4a3a4a"><circle cx="-42" cy="-4" r="4"/><circle cx="-34" cy="-4" r="4"/><circle cx="-25" cy="-4" r="4"/><circle cx="-16" cy="-4" r="4"/><circle cx="0" cy="-4" r="4"/><circle cx="13" cy="-4" r="4"/><circle cx="30" cy="-5" r="6"/></g>`
+  trainset:`<path d="M-46 0h92" stroke="#8a5636" stroke-width="4" stroke-linecap="round"/><path d="M20-8v-18h-6v-7h30v7h-4v18z" fill="#e8453f"/><rect x="25" y="-26" width="9" height="9" rx="2" fill="#dff1ff"/><path d="M2-22h18v16H2z" fill="#3f86d8"/><path d="M3-22q-10 1-10 8t10 8h2v-16z" fill="#2d6bb5"/><path d="M3-22v-9h7v9z" fill="#ffd23f"/><g fill="#fff"><circle cx="6" cy="-36" r="4"/><circle cx="13" cy="-41" r="5"/></g><path d="M-28-20h16v14h-16z" fill="#6cc47a"/><path d="M-46-20h15v14h-15z" fill="#ffb02e"/><circle cx="-20" cy="-22" r="5" fill="#ff7a59"/><circle cx="-39" cy="-22" r="5" fill="#a693ea"/><path d="M-32-9h42" stroke="#5b6b88" stroke-width="3"/><g fill="#4a3a4a"><circle cx="-42" cy="-4" r="4"/><circle cx="-34" cy="-4" r="4"/><circle cx="-25" cy="-4" r="4"/><circle cx="-16" cy="-4" r="4"/><circle cx="0" cy="-4" r="4"/><circle cx="13" cy="-4" r="4"/><circle cx="30" cy="-5" r="6"/></g>`,
+  ...ROOM2
 };
 const napCat=`<path d="M22 52q0-24 28-24t28 24q0 10-28 10T22 52z" fill="#f2a65a"/><path d="M24 34l-1-17 14 9zM52 34l1-17-14 9z" fill="#f2a65a" stroke="#f2a65a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="38" cy="39" rx="18" ry="15" fill="#f2a65a"/><path d="M38 25q-1 9-7 15 0 10 7 11 7-1 7-11-6-6-7-15z" fill="#fffaf4"/><path d="M27 40q3 3 6 0M43 40q3 3 6 0" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/><path d="M36 44h4l-2 2.500z" fill="#f08a9c"/><path d="M66 32l3 8M73 38l1 8" stroke="#d9853b" stroke-width="3.500" stroke-linecap="round"/>`;
 
@@ -491,7 +493,8 @@ const ICON={
   dinolamp:()=>wrap(`<circle cx="50" cy="46" r="42" fill="#fff2b8"/>${at(51,42,.98,roomItem.dinolamp)}`),
   rocket:()=>zoom(roomItem.rocket,0,-46,.98), vanity:()=>zoom(roomItem.vanity,0,-103,.46), dollhouse:()=>zoom(roomItem.dollhouse,0,-77,.59), volcanotoy:()=>zoom(roomItem.volcanotoy,0,-56,.78), trainset:()=>zoom(roomItem.trainset,0,-20,.98),
   catbed:()=>wrap(`${at(50,70,.72,roomItem.catbed)}${at(0,6,1,napCat)}`),
-  catbed2:()=>wrap(`${at(50,70,.66,roomItem.catbed2)}${at(0,6,1,napCat)}`)
+  catbed2:()=>wrap(`${at(50,70,.66,roomItem.catbed2)}${at(0,6,1,napCat)}`),
+  ...ICON2
 };
 export function wearIcon(id){
   const u=++uid, f=pick(ICON,id), o=pick(GAO,id)||pick(BAP,id);

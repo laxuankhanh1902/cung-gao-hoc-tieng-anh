@@ -1,0 +1,26 @@
+/* Hình cho phần toán lớp 1 bổ sung (js/math1b.js) */
+.m-c-pic{display:block;width:min(100%,400px);max-height:clamp(112px,23vh,210px)}
+.m-c-rods{max-height:clamp(62px,12vh,96px)}
+.m-c-page{max-height:clamp(112px,23vh,210px)}
+.m-c-mini{width:auto;height:clamp(50px,9vh,78px)}
+.m-c-word{font-size:21px;font-weight:800;line-height:1.1;text-wrap:balance}
+.m-c-word small{display:block;font-size:16px;font-weight:700}
+.opts img.m-c-pal{height:clamp(50px,10vh,84px);max-width:100%}
+.m-c-place{display:flex;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.m-c-place span{display:grid;justify-items:center;min-width:104px;padding:0 14px 4px}
+.m-c-place span+span{border-left:3px solid var(--line)}
+.m-c-place small{font-size:18px;font-weight:700}
+.m-c-place b{font-size:clamp(38px,7vh,54px);font-weight:800;line-height:1.15;color:#d42a70}
+.m-c-place span+span b{color:#6d59c4}
+.m-c-tale>b{font-size:20px;font-weight:800;color:var(--rose)}
+.m-c-cards,.m-c-days{display:flex;align-items:center;justify-content:center;gap:12px}
+.m-c-cards span,.m-c-day{display:grid;justify-items:center;background:var(--card);border-radius:20px;padding:8px 16px;box-shadow:0 4px 0 var(--line)}
+.q .m-c-cards img{height:clamp(44px,8vh,72px);animation:none}
+.m-c-cards b{font-size:clamp(30px,5vh,42px);font-weight:800;line-height:1.05;color:var(--rose-d)}
+.m-c-cards>i,.m-c-days>i{font-style:normal;font-size:21px;font-weight:800;color:var(--rose)}
+.m-c-days>i{font-size:30px}
+.m-c-day{min-width:122px;gap:4px}
+.m-c-day small{font-size:17px;font-weight:700}
+.m-c-day b{font-size:26px;font-weight:800;line-height:1.35;color:var(--rose-d);white-space:nowrap}
+.m-c-day .m-box{font-size:27px}
+@media(max-height:480px){.m-c-pic{max-height:104px}.m-c-rods{max-height:58px}.m-c-word{font-size:18px}.m-c-word small{font-size:14px}.opts img.m-c-pal{height:42px}.m-c-mini{height:42px}}

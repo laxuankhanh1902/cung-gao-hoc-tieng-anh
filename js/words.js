@@ -1,18 +1,74 @@
 // Bản đồ, nhiệm vụ và từ vựng theo sách Tiếng Anh 3 Global Success.
-// Hai bé học chung danh sách từ trong WORDS, mỗi bé có câu chuyện riêng trong TOPICS.
+// Hai bé học chung danh sách từ trong WORDS. Câu chuyện nằm ở stories.js, thứ tự bài nằm ở LAND.
 // Muốn thêm từ: thêm một dòng vào WORDS và đặt hình SVG vào thư mục img/.
 // hint: true thì hình luôn kèm nghĩa tiếng Việt, dùng cho hình khó đoán.
-const w=(en,vi,ex,exVi,more={})=>({en,vi,ex,exVi,img:en.replace(/ /g,'-')+'.svg',...more});
+const w=(en,vi,ex,exVi,more={})=>({en,vi,ex,exVi,img:en.toLowerCase().replace(/ /g,'-')+'.svg',...more});
+
+import {ENGLISH,MATH3,MATH1,BOSS} from './stories.js';
+import {CLIPS} from './math.js';
 
 export const KIDS={gao:{name:'Gạo',grade:3},bap:{name:'Bắp',grade:1}};
 
 const WORDS={
+  hello:[
+    w('hello','xin chào','Hello, I\'m Ben.','Xin chào, tớ là Ben.',{hint:true}),
+    w('hi','chào bạn','Hi, Ben!','Chào Ben!',{hint:true}),
+    w('goodbye','tạm biệt','Goodbye, Ben.','Tạm biệt Ben.',{hint:true}),
+    w('fine','khỏe','I\'m fine, thank you.','Tớ khỏe, cảm ơn bạn.',{hint:true}),
+    w('thank you','cảm ơn','Thank you, Ben.','Cảm ơn Ben.',{hint:true})],
+  names:[
+    w('name','tên','What\'s your name?','Bạn tên là gì?',{hint:true}),
+    w('birthday cake','bánh sinh nhật','It\'s my birthday cake.','Đó là bánh sinh nhật của tớ.'),
+    w('six','sáu','I\'m six years old.','Tớ sáu tuổi.'),
+    w('seven','bảy','I\'m seven years old.','Tớ bảy tuổi.'),
+    w('eight','tám','I\'m eight years old.','Tớ tám tuổi.')],
+  friends:[
+    w('friend','bạn bè','This is my friend.','Đây là bạn tớ.',{hint:true}),
+    w('teacher','giáo viên','Is that your teacher?','Kia là cô giáo của bạn à?'),
+    w('Mr','thầy, chú','This is Mr Long.','Đây là thầy Long.',{hint:true}),
+    w('Ms','cô','That\'s Ms Hoa.','Kia là cô Hoa.',{hint:true}),
+    w('this','đây, ở gần','This is Ben.','Đây là Ben.',{hint:true}),
+    w('that','kia, ở xa','Is that Mai?','Kia là Mai à?',{hint:true}),
+    w('yes','đúng, có','Yes, it is.','Đúng rồi.',{hint:true}),
+    w('no','không','No, it isn\'t.','Không phải đâu.',{hint:true})],
+  commands:[
+    w('stand up','đứng lên','Stand up, please.','Các em đứng lên nào.',{hint:true}),
+    w('sit down','ngồi xuống','Sit down, please.','Các em ngồi xuống nào.',{hint:true}),
+    w('come in','vào lớp','May I come in?','Em xin phép vào lớp ạ?',{hint:true}),
+    w('go out','ra ngoài','May I go out?','Em xin phép ra ngoài ạ?',{hint:true}),
+    w('open your book','mở sách ra','Open your book, please.','Các em mở sách ra nào.',{hint:true}),
+    w('close your book','gấp sách lại','Close your book, please.','Các em gấp sách lại nào.',{hint:true}),
+    w('speak English','nói tiếng Anh','May I speak English?','Em nói tiếng Anh được không ạ?',{hint:true}),
+    w('speak Vietnamese','nói tiếng Việt','May I speak Vietnamese?','Em nói tiếng Việt được không ạ?',{hint:true})],
+  myhouse:[
+    w('living room','phòng khách','This is the living room.','Đây là phòng khách.'),
+    w('bedroom','phòng ngủ','This is the bedroom.','Đây là phòng ngủ.'),
+    w('kitchen','nhà bếp','Here\'s the kitchen.','Nhà bếp ở đây.'),
+    w('bathroom','phòng tắm','Where\'s the bathroom?','Phòng tắm ở đâu?'),
+    w('house','ngôi nhà','This is my house.','Đây là nhà tớ.'),
+    w('table','cái bàn','The table is in the kitchen.','Cái bàn ở trong bếp.'),
+    w('lamp','cái đèn','The lamp is on the table.','Cái đèn ở trên bàn.'),
+    w('chair','cái ghế','Where\'s the chair?','Cái ghế ở đâu?')],
+  doing:[
+    w('writing','viết','I\'m writing.','Tớ đang viết.'),
+    w('reading','đọc sách','I\'m reading.','Tớ đang đọc sách.'),
+    w('singing','hát','She\'s singing.','Bạn ấy đang hát.'),
+    w('dancing','nhảy múa','He\'s dancing.','Bạn ấy đang nhảy múa.'),
+    w('drawing a picture','vẽ tranh','I\'m drawing a picture.','Tớ đang vẽ tranh.'),
+    w('watching TV','xem ti vi','She\'s watching TV.','Bạn ấy đang xem ti vi.'),
+    w('listening to music','nghe nhạc','He\'s listening to music.','Bạn ấy đang nghe nhạc.'),
+    w('playing basketball','chơi bóng rổ','They\'re playing basketball.','Các bạn ấy đang chơi bóng rổ.')],
   body:[
     w('eye','mắt','Open your eyes!','Mở mắt ra nào!',{img:'eyes.svg'}),
     w('ear','tai','Touch your ear!','Chạm vào tai nào!',{img:'ears.svg'}),
     w('mouth','miệng','Open your mouth!','Há miệng ra nào!'),
     w('hand','bàn tay','It\'s a hand.','Đó là một bàn tay.'),
-    w('nose','mũi','Touch your nose!','Chạm vào mũi nào!')],
+    w('nose','mũi','Touch your nose!','Chạm vào mũi nào!'),
+    w('face','khuôn mặt','Touch your face!','Chạm vào mặt nào!'),
+    w('hair','tóc','Touch your hair!','Chạm vào tóc nào!'),
+    w('touch','chạm','Touch your nose!','Chạm vào mũi nào!',{hint:true}),
+    w('open','mở','Open your mouth!','Há miệng ra nào!',{hint:true}),
+    w('game','trò chơi','Let\'s play a game!','Mình chơi trò chơi đi!',{hint:true})],
   food:[
     w('rice','cơm','I\'d like some rice, please.','Cho tớ xin ít cơm nhé.'),
     w('egg','trứng','I\'d like some eggs, please.','Cho tớ xin ít trứng nhé.'),
@@ -29,19 +85,28 @@ const WORDS={
     w('dog','chó','I have a dog.','Tớ có một con chó.'),
     w('bird','chim','Do you have any birds?','Bạn có con chim nào không?'),
     w('rabbit','thỏ','Do you have any rabbits?','Bạn có con thỏ nào không?'),
-    w('parrot','vẹt','Do you have any parrots?','Bạn có con vẹt nào không?')],
+    w('parrot','vẹt','Do you have any parrots?','Bạn có con vẹt nào không?'),
+    w('goldfish','cá vàng','I have a goldfish.','Tớ có một con cá vàng.'),
+    w('many','nhiều','How many cats do you have?','Bạn có bao nhiêu con mèo?',{hint:true}),
+    w('some','một vài','I have some birds.','Tớ có một vài con chim.',{hint:true})],
   rooms:[
     w('library','thư viện','Let\'s go to the library.','Mình đến thư viện đi.'),
     w('classroom','lớp học','This is our classroom.','Đây là lớp học của chúng tớ.',{hint:true}),
     w('playground','sân chơi','Is this our playground?','Đây là sân chơi của mình à?'),
     w('gym','phòng thể dục','Let\'s go to the gym.','Mình đến phòng thể dục đi.',{hint:true}),
-    w('music room','phòng âm nhạc','Is that our music room?','Kia là phòng âm nhạc của mình à?',{hint:true})],
+    w('music room','phòng âm nhạc','Is that our music room?','Kia là phòng âm nhạc của mình à?',{hint:true}),
+    w('school','trường học','This is our school.','Đây là trường của chúng tớ.'),
+    w('art room','phòng mỹ thuật','Is that our art room?','Kia là phòng mỹ thuật của mình à?',{hint:true}),
+    w('computer room','phòng máy tính','Let\'s go to the computer room.','Mình đến phòng máy tính đi.',{hint:true})],
   things:[
     w('book','quyển sách','I have a book.','Tớ có một quyển sách.'),
     w('pen','bút mực','Do you have a pen?','Bạn có bút mực không?'),
     w('ruler','thước kẻ','I have a ruler.','Tớ có một cây thước kẻ.'),
     w('eraser','cục tẩy','Do you have an eraser?','Bạn có cục tẩy không?'),
-    w('school bag','cặp sách','I have a school bag.','Tớ có một chiếc cặp sách.')],
+    w('school bag','cặp sách','I have a school bag.','Tớ có một chiếc cặp sách.'),
+    w('pencil','bút chì','I have a pencil.','Tớ có một cây bút chì.'),
+    w('pencil case','hộp bút','Do you have a pencil case?','Bạn có hộp bút không?'),
+    w('notebook','quyển vở','I have a notebook.','Tớ có một quyển vở.')],
   colours:[
     w('red','màu đỏ','It\'s red.','Nó màu đỏ.'),
     w('blue','màu xanh dương','It\'s blue.','Nó màu xanh dương.'),
@@ -58,31 +123,53 @@ const WORDS={
     w('dancing','nhảy múa','I like dancing.','Tớ thích nhảy múa.'),
     w('drawing','vẽ','It\'s drawing.','Đó là vẽ tranh.',{hint:true}),
     w('swimming','bơi','I like swimming.','Tớ thích bơi.'),
-    w('cooking','nấu ăn','It\'s cooking.','Đó là nấu ăn.')],
+    w('cooking','nấu ăn','It\'s cooking.','Đó là nấu ăn.'),
+    w('running','chạy bộ','I like running.','Tớ thích chạy bộ.'),
+    w('walking','đi bộ','I like walking.','Tớ thích đi bộ.'),
+    w('painting','tô màu','I like painting.','Tớ thích tô màu.',{hint:true}),
+    w('hobby','sở thích','What\'s your hobby?','Sở thích của bạn là gì?',{hint:true})],
   breaks:[
     w('chess','cờ vua','I play chess at break time.','Giờ ra chơi tớ chơi cờ vua.'),
     w('basketball','bóng rổ','I play basketball.','Tớ chơi bóng rổ.'),
     w('volleyball','bóng chuyền','I play volleyball.','Tớ chơi bóng chuyền.'),
     w('badminton','cầu lông','I play badminton.','Tớ chơi cầu lông.'),
-    w('table tennis','bóng bàn','I play table tennis.','Tớ chơi bóng bàn.')],
+    w('table tennis','bóng bàn','I play table tennis.','Tớ chơi bóng bàn.'),
+    w('football','bóng đá','I play football.','Tớ chơi bóng đá.'),
+    w('word puzzle','trò ô chữ','I do word puzzles.','Tớ chơi ô chữ.',{hint:true}),
+    w('chatting','trò chuyện','I\'m chatting with my friends.','Tớ đang trò chuyện với các bạn.',{hint:true})],
   family:[
     w('mother','mẹ','This is my mother.','Đây là mẹ tớ.'),
     w('father','bố','This is my father.','Đây là bố tớ.'),
     w('sister','chị gái, em gái','That\'s my sister.','Kia là chị gái tớ.'),
     w('brother','anh trai, em trai','That\'s my brother.','Kia là em trai tớ.'),
-    w('family','gia đình','This is my family.','Đây là gia đình tớ.',{hint:true})],
+    w('family','gia đình','This is my family.','Đây là gia đình tớ.',{hint:true}),
+    w('eleven','mười một','My brother is eleven.','Anh trai tớ mười một tuổi.'),
+    w('twelve','mười hai','My sister is twelve.','Chị gái tớ mười hai tuổi.'),
+    w('thirteen','mười ba','He\'s thirteen years old.','Anh ấy mười ba tuổi.'),
+    w('fourteen','mười bốn','She\'s fourteen years old.','Chị ấy mười bốn tuổi.'),
+    w('fifteen','mười lăm','He\'s fifteen years old.','Anh ấy mười lăm tuổi.'),
+    w('eighteen','mười tám','She\'s eighteen years old.','Chị ấy mười tám tuổi.'),
+    w('nineteen','mười chín','He\'s nineteen years old.','Anh ấy mười chín tuổi.'),
+    w('photo','tấm ảnh','This is my family photo.','Đây là tấm ảnh gia đình tớ.')],
   jobs:[
     w('doctor','bác sĩ','She\'s a doctor.','Cô ấy là bác sĩ.'),
     w('farmer','nông dân','She\'s a farmer.','Cô ấy là nông dân.'),
     w('worker','công nhân','Is she a worker?','Cô ấy là công nhân à?'),
     w('singer','ca sĩ','She\'s a singer.','Cô ấy là ca sĩ.'),
-    w('cook','đầu bếp','Is she a cook?','Cô ấy là đầu bếp à?')],
+    w('cook','đầu bếp','Is she a cook?','Cô ấy là đầu bếp à?'),
+    w('driver','tài xế','He\'s a driver.','Chú ấy là tài xế.'),
+    w('nurse','y tá','She\'s a nurse.','Cô ấy là y tá.'),
+    w('teacher','giáo viên','My mother is a teacher.','Mẹ tớ là giáo viên.')],
   house:[
     w('bed','giường','The bed is big.','Chiếc giường to.'),
     w('door','cửa ra vào','The door is new.','Cánh cửa mới.'),
     w('window','cửa sổ','The window is small.','Cửa sổ nhỏ.'),
     w('desk','bàn học','There\'s a desk here.','Ở đây có một chiếc bàn học.'),
-    w('chair','ghế','The chair is there.','Chiếc ghế ở đằng kia.')],
+    w('chair','ghế','The chair is there.','Chiếc ghế ở đằng kia.'),
+    w('big','to','The room is big.','Căn phòng to.',{hint:true}),
+    w('small','nhỏ','The room is small.','Căn phòng nhỏ.',{hint:true}),
+    w('new','mới','It\'s a new shoe.','Đó là chiếc giày mới.',{hint:true}),
+    w('old','cũ','It\'s an old shoe.','Đó là chiếc giày cũ.',{hint:true})],
   toys:[
     w('teddy bear','gấu bông','I have a teddy bear.','Tớ có một con gấu bông.'),
     w('doll','búp bê','She has a doll.','Bạn ấy có một con búp bê.'),
@@ -99,157 +186,117 @@ const WORDS={
     w('walking','đi bộ','She\'s walking.','Cô ấy đang đi bộ.'),
     w('cycling','đạp xe','I\'m cycling.','Tớ đang đạp xe.'),
     w('painting','tô màu','I\'m painting.','Tớ đang tô màu.',{hint:true}),
-    w('skipping','nhảy dây','She\'s skipping.','Bạn ấy đang nhảy dây.')],
+    w('skipping','nhảy dây','She\'s skipping.','Bạn ấy đang nhảy dây.'),
+    w('skating','trượt patin','He\'s skating.','Bạn ấy đang trượt patin.'),
+    w('flying a kite','thả diều','She\'s flying a kite.','Bạn ấy đang thả diều.'),
+    w('playing badminton','chơi cầu lông','They\'re playing badminton.','Các bạn ấy đang chơi cầu lông.')],
   zoo:[
     w('tiger','con hổ','I can see a tiger.','Tớ nhìn thấy một con hổ.'),
     w('monkey','con khỉ','I can see a monkey.','Tớ nhìn thấy một con khỉ.'),
     w('elephant','con voi','I can see an elephant.','Tớ nhìn thấy một con voi.'),
     w('horse','con ngựa','What can you see? A horse.','Bạn nhìn thấy gì? Một con ngựa.'),
-    w('peacock','con công','The peacock is dancing.','Con công đang múa.')]
+    w('peacock','con công','The peacock is dancing.','Con công đang múa.'),
+    w('climbing','leo trèo','The monkey is climbing.','Con khỉ đang leo trèo.'),
+    w('swinging','đu dây','The monkey is swinging.','Con khỉ đang đu dây.'),
+    w('counting','đếm số','The parrot is counting.','Con vẹt đang đếm số.',{hint:true}),
+    w('zoo','sở thú','Let\'s go to the zoo.','Mình đi sở thú đi.',{hint:true})]
 };
 
 // Hình dễ nhầm, không để chung một câu hỏi.
-export const MIXUPS=[['red','pink'],['red','orange'],['pink','purple'],['orange','brown'],['walking','running'],['basketball','volleyball']];
+export const MIXUPS=[['red','pink'],['red','orange'],['pink','purple'],['orange','brown'],['walking','running'],['basketball','volleyball'],['hello','hi'],['name','friend'],['drawing a picture','writing'],['stand up','sit down'],['school','classroom'],['thirteen','eighteen'],['Mr','teacher'],['Ms','teacher']];
 
-// who: con vật cần giúp. vang là Hạt Tiêu, mimi là Mimi mèo, cun là Mimi cún. Con vật nói thì xưng Mimi,
-// người khác nhắc tới thì ghi rõ Mimi mèo hoặc Mimi cún. Cảnh forest luôn vẽ Mimi mèo trên cây.
-const m=(who,sos,title,ask,step1,step2,done,math,things)=>({who,sos,title,ask,step1,step2,done,...math&&{math,things:things.split(' ').map(x=>x+'.svg')}});
-const topic=kind=>(kid,id,scene,name,unit,missions,list)=>({id,kid,kind,name,unit,scene,missions,...list&&{words:WORDS[list]}});
-const eng=topic('words'), math=topic('math');
-
-// Xếp theo sách: tiếng Anh theo số Unit, toán theo thứ tự bài trong Toán 1 và Toán 3 (Kết nối tri thức).
-const GAO=[
-  math('gao','add1000-gao','home','Cộng, trừ đến 1000','Toán 3',[
-    m('cun','Len quấn rồi!','Dọn nhà cùng Mimi cún','Gâu gâu! Mimi rượt cuộn len chạy khắp nhà, giờ len quấn đầy người mà đồ đạc thì lộn tùng phèo. Gạo cộng đúng là tìm ra đồ liền!','Cộng để tìm đồ','Xếp đồ về đúng chỗ','Gâu gâu! Nhà gọn rồi, len cũng gỡ xong. Cảm ơn Gạo nhiều!','add1000','bed door window desk chair'),
-    m('vang','Lại bừa rồi!','Cuộn len quay lại','Meo! Hạt Tiêu chỉ ngó cuộn len có một cái thôi mà nhà lại bừa ra rồi. Gạo làm phép trừ để dọn giúp Hạt Tiêu nhé!','Trừ để tìm đồ','Xếp đồ về đúng chỗ','Meo! Gọn rồi. Hạt Tiêu hứa mai mới nghịch tiếp. Gạo trừ giỏi ghê!','sub1000','chair window bed door desk')]),
-  eng('gao','body','clinic','Cơ thể','Unit 4',[
-    m('vang','Đau quá, meo!','Khám bệnh cho Hạt Tiêu','Meo! Hạt Tiêu thấy không khỏe. Bác sĩ Gạo khám cho Hạt Tiêu nhé!','Tìm chỗ Hạt Tiêu bị đau','Dán băng cho Hạt Tiêu','Meo! Hạt Tiêu khỏe re rồi nè. Cảm ơn bác sĩ Gạo!')],'body'),
-  math('gao','times67-gao','toys','Bảng nhân 6, 7','Toán 3',[
-    m('cun','Vòng đứng rồi!','Quay lại vòng đu quay','Gâu gâu! Đang chơi vui thì vòng đu quay đứng yên. Gạo nhân đúng là nó quay lại đó!','Đưa quà lên cabin','Cho vòng quay chạy','Gâu gâu! Vòng quay chạy rồi. Gạo thuộc bảng nhân 6 giỏi ghê!','times6','teddy-bear candy ball heart kite'),
-    m('mimi','Mimi muốn chơi','Phát quà ở khu vui chơi','Meo! Cabin nào cũng phải có quà bằng nhau. Gạo đếm bằng bảng nhân 7 giúp Mimi nhé!','Lấy quà cho từng cabin','Đưa quà lên vòng quay','Meo! Cabin nào cũng có quà rồi. Gạo nhân nhanh quá trời!','times7','doll cookie star candy gem')]),
-  eng('gao','hobbies-gao','stage','Sở thích','Unit 5',[
-    m('cun','Mimi run quá!','Mimi cún lên sân khấu','Gâu gâu! Mimi sắp diễn mà chưa biết chọn tiết mục nào. Gạo dạy Mimi nhé!','Chọn tiết mục cho Mimi cún','Đưa tiết mục lên bục','Gâu gâu! Khán giả vỗ tay quá trời. Cảm ơn cô giáo Gạo!')],'hobbies'),
-  eng('gao','things-gao','school','Đồ dùng học tập','Unit 8',[
-    m('vang','Trễ học rồi!','Soạn cặp cho Hạt Tiêu','Meo! Hạt Tiêu sắp vào lớp mà chưa soạn đồ dùng. Gạo chỉ cho Hạt Tiêu với!','Tìm đồ dùng học tập','Ghim lên bảng cho dễ nhớ','Meo! Đủ đồ dùng rồi. Hạt Tiêu cũng đi học như Gạo nè!')],'things'),
-  math('gao','times89-gao','tea','Bảng nhân 8, 9','Toán 3',[
-    m('mimi','Bày bánh sao?','Bày bánh cho tiệc trà','Meo! Bà Dì làm bánh, đĩa nào cũng 8 cái. Gạo nhân nhanh xem có bao nhiêu bánh giúp Mimi nhé!','Nhân với 8 để lấy bánh','Bày bánh lên bàn trà','Meo! Đủ bánh cho cả nhà rồi. Gạo thuộc bảng nhân 8 luôn!','times8','cookie cake candy bread cookie'),
-    m('cun','Khách tới rồi!','Thêm bánh cho khách','Gâu gâu! Khách tới đông quá, giờ mỗi đĩa phải có 9 cái. Gạo nhân tiếp giúp Mimi nhé!','Nhân với 9 để lấy bánh','Bày bánh lên bàn trà','Gâu gâu! Ai cũng no căng. Gạo nhân 9 nhanh ghê!','times9','cake candy cookie cake bread')]),
-  eng('gao','colours-gao','kitchen','Màu sắc','Unit 9',[
-    m('mimi','Bánh xám xịt!','Làm bánh cầu vồng','Meo! Bà Ngoại làm bánh cầu vồng mà Mimi lỡ làm đổ hết màu. Gạo tìm lại màu cho bánh giúp Mimi nhé!','Tìm màu cho vào giỏ','Bày màu ra đĩa','Meo! Bánh đẹp như cầu vồng thiệt. Gạo khéo tay ghê!'),
-    m('vang','Thiếu màu rồi!','Thêm màu cho bánh','Meo! Bánh còn thiếu mấy màu nữa. Gạo tìm nốt nhé, Hạt Tiêu canh bánh cho!','Tìm màu cho vào giỏ','Bày màu ra đĩa','Meo! Đủ màu rồi. Hạt Tiêu canh kỹ lắm, chỉ liếm có một miếng thôi. Cảm ơn Gạo!')],'colours'),
-  eng('gao','family-gao','forest','Gia đình','Unit 11',[
-    m('mimi','Cứu Mimi với!','Cả nhà cứu Mimi mèo','Meo! Mimi trèo lên cây nhà chú Khánh dì Kim, giờ không xuống được. Gạo gọi cả nhà ra cứu Mimi với!','Gọi cả nhà ra giúp','Cùng bắc thang cho Mimi mèo','Meo! Mimi xuống được rồi. Cả nhà Gạo giỏi quá!')],'family'),
-  math('gao','divide-gao','newhouse','Phép chia','Toán 3',[
-    m('vang','Kẹt thùng rồi!','Chia đồ vào nhà mới','Meo! Hạt Tiêu chui vào thùng đồ ngủ quên, giờ ra không được. Gạo chia đều đồ vào các phòng giúp nhé!','Chia đồ thành phần bằng nhau','Xếp đồ vào từng phòng','Meo! Phòng nào cũng đủ đồ, Hạt Tiêu cũng ra khỏi thùng rồi. Gạo chia khéo ghê!','divide','lamp chair bed desk book')]),
-  math('gao','missing-gao','nest','Tìm số còn thiếu','Toán 3',[
-    m('cun','Kẹt trứng rồi!','Tìm trứng đi lạc','Gâu gâu! Mimi ngó vô tổ khủng long, ai dè kẹt luôn trong vỏ trứng. Gạo tìm số còn thiếu là trứng về đủ tổ đó!','Tìm số còn thiếu','Đặt trứng vào tổ','Gâu gâu! Đủ trứng rồi, Mimi cũng chui ra rồi. Khủng long mẹ cảm ơn Gạo đó!','missing','dino-egg dino dino-egg dino dino-egg')]),
-  eng('gao','jobs-gao','herobase','Nghề nghiệp','Unit 12',[
-    m('vang','Gọi siêu nhân!','Lập đội siêu nhân','Meo! Căn cứ siêu nhân trống trơn, chỉ có mình Hạt Tiêu ngồi canh. Gạo tìm thêm người giỏi vào đội nhé!','Tìm người vào đội','Mời vào ống sáng','Meo! Có bác sĩ, có đầu bếp, có cả ca sĩ luôn. Đội của Gạo xịn ghê!')],'jobs'),
-  eng('gao','house-gao','fern','Đồ đạc trong nhà','Unit 13, 14',[
-    m('mimi','Mimi buồn ngủ','Làm nhà trong rừng','Meo! Mimi chơi trốn tìm trong rừng mệt quá, muốn có cái nhà để ngủ. Gạo tìm đồ trong nhà cho Mimi nhé!','Tìm đồ cho ngôi nhà','Đưa đồ ra đường','Meo! Có giường, có cả cửa sổ ngắm khủng long. Cảm ơn Gạo nhiều!')],'house'),
-  math('gao','problems-gao','cave','Bài toán có lời văn','Toán 3',[
-    m('cun','Tối thui, gâu!','Câu đố trong hang','Gâu gâu! Hang này nhiều câu đố lắm, giải đúng là đá phát sáng. Gạo đọc đề rồi giải giúp Mimi nhé!','Giải câu đố','Chất đá lên xe','Gâu gâu! Hang sáng rực rồi. Không câu nào làm khó được Gạo!','problems','gem rock gem pearl gem')]),
-  eng('gao','food','volcano','Đồ ăn, thức uống','Unit 15',[
-    m('mimi','Mimi đói!','Bữa trưa ở núi lửa','Meo! Ngửi mùi khói núi lửa là bụng Mimi kêu ọt ọt. Gạo chọn món nướng cho Mimi nhé!','Chọn món ăn','Bày món lên đá nóng','Meo! Món nào cũng thơm. Gạo nấu ăn khéo ghê!'),
-    m('vang','Đói meo!','Thêm món cho Hạt Tiêu','Meo! Mimi ăn hết phần của Hạt Tiêu rồi. Gạo nướng thêm món cho Hạt Tiêu với!','Chọn thêm món ăn','Bày món lên đá nóng','Meo! Hạt Tiêu no căng bụng rồi. Cảm ơn đầu bếp Gạo!')],'food'),
-  eng('gao','animals','falls','Con vật','Unit 16',[
-    m('vang','Sợ ướt lắm!','Qua thác cùng các bạn thú','Meo! Hạt Tiêu sợ ướt lông nên không dám qua thác. Gạo gọi các bạn thú tới đi cùng cho vui nhé!','Gọi tên các bạn thú','Nhờ khủng long chở qua thác','Meo! Qua được rồi, lông vẫn khô ráo. Cảm ơn Gạo!')],'pets'),
-  eng('gao','toys-gao','castle','Đồ chơi','Unit 17',[
-    m('mimi','Mimi kẹt tháp!','Đồ chơi của công chúa Mimi mèo','Meo! Công chúa Mimi ở trên tháp mà chẳng có gì chơi, buồn thiu. Gạo tìm đồ chơi cho Mimi nhé!','Tìm đồ chơi','Đưa đồ lên bậc thang','Meo! Vui quá, Mimi chơi tới tối luôn. Cảm ơn công chúa Gạo!'),
-    m('cun','Cho Mimi chơi!','Đoàn xe của hoàng tử Mimi cún','Gâu gâu! Hoàng tử Mimi cũng muốn chơi, mà chỉ thích xe với tàu thôi. Gạo tìm giúp Mimi nhé!','Tìm xe và tàu','Đưa đồ lên bậc thang','Gâu gâu! Brừm brừm! Mimi lái hết một lượt rồi. Cảm ơn Gạo!')],'toys'),
-  math('gao','compare-gao','jewel','So sánh số','Toán 3',[
-    m('vang','Ngọc rơi rồi!','Xếp lại tiệm trang sức','Meo! Hạt Tiêu lỡ làm rơi hết bảng giá. Gạo so sánh các số để xếp lại trang sức giúp Hạt Tiêu nhé!','So sánh các số','Bày trang sức lên kệ','Meo! Tiệm lấp lánh trở lại rồi. Gạo so sánh nhanh ghê!','compare4','ring crown gem pearl ring')]),
-  math('gao','perimeter-gao','rose','Chu vi','Toán 3',[
-    m('vang','Vướng gai rồi!','Hàng rào vườn hồng','Meo! Hạt Tiêu vướng vào bụi hồng rồi. Gạo tính chu vi để làm hàng rào quanh vườn nhé!','Tính chu vi khu vườn','Kết hoa lên cổng','Meo! Vườn hồng có hàng rào xinh rồi. Hạt Tiêu hết vướng gai!','perimeter','rose flower rose heart rose')]),
-  eng('gao','outdoor-gao','dress','Hoạt động ngoài trời','Unit 19',[
-    m('mimi','Mimi quấn chỉ!','May đồ đi chơi','Meo! Cả nhà sắp đi chơi ngoài trời mà Mimi chưa biết may đồ cho trò nào. Gạo chọn giúp Mimi nhé!','Chọn trò chơi ngoài trời','Treo đồ lên móc','Meo! Đồ chạy bộ, đồ đạp xe, bộ nào cũng xinh. Gạo đi chơi với Mimi nha!')],'outdoor'),
-  eng('gao','zoo-gao','unicorn','Ở sở thú','Unit 20',[
-    m('cun','Xe trống rồi!','Xe kỳ lân đi sở thú','Gâu gâu! Kỳ lân chở cả nhà đi sở thú, mời thêm các bạn thú lên xe nữa. Gạo gọi đúng tên giúp Mimi nhé!','Gọi tên các bạn thú','Mời các bạn lên xe','Gâu gâu! Cả con voi cũng lên xe được luôn. Gạo giỏi quá!')],'zoo'),
-  math('gao','clock-gao','ball','Xem đồng hồ','Toán 3',[
-    m('mimi','Mấy giờ rồi?','Dạ hội trước nửa đêm','Meo! Công chúa phải về trước khi đồng hồ điểm mười hai giờ. Gạo xem giờ giúp Mimi nhé!','Xem đồng hồ cho đúng','Thắp nến cho dạ hội','Meo! Mình về kịp giờ rồi. Gạo xem đồng hồ giỏi quá!','clock5','clock crown ring clock candle')])
+// ---------- Chương trình ----------
+// Bài trong sách mà mỗi dạng toán dạy. Bài luyện tập chung và ôn tập nằm ở các trạm ôn tập.
+export const LESSONS={
+  gao:{num1000:[1],add1000:[2],sub1000:[2],missAdd:[3],table25:[4],table34:[5,6],polyline:[7],times6:[9],times7:[10],times8:[11],times9:[12],divide:[9,10,11,12],missMul:[13],missing:[13],fraction:[14],
+    midcircle:[16,17],angles:[18],polygons:[19,20],solids:[21],mul2:[23],scale:[24,27],remainder:[25],div2:[26],problems:[28],twoStep:[28],measure:[30,31,32,34],thermo:[33,34],mul3:[36],div3:[37],express:[38],howMany:[39],
+    num10000:[45],compare4:[46],roman:[47],round100:[48],perimeter:[50],area:[51,52],add10k:[54],sub10k:[55],mul4:[56],div4:[57],num100k:[59,60],round1000:[61],add100k:[63],sub100k:[64],clock5:[66,67],calendar:[66,67],money:[68],mul5:[70],div5:[71],data:[73,75],chance:[74]},
+  bap:{count:[1,2],hear:[1,2],groups:[3],signs:[4],split:[5],shapes:[7],pattern:[8],add6:[10],add10:[10],sub6:[11],sub10:[11],mix10:[12],story10:[12],solids1:[14],where:[15],tens:[21],tens100:[21],signs100:[22],sequence:[23],chart100:[23],
+    longer:[25],cm:[26],span:[27],add100a:[29],add100b:[30],sub100a:[31],sub100b:[32],mix100:[33],clock1:[34],week:[35],calendar1:[36]}
+};
+// Con đường chung của hai bé, đúng thứ tự trong sách. Mỗi nơi học một Unit tiếng Anh hoặc một cụm bài toán.
+// words: nhóm từ trong WORDS. gao, bap: các dạng toán của từng bé.
+const E=(unit,name,words)=>({unit,name,words}), M=(id,gaoName,gao,bapName,bap)=>({id,gao:{name:gaoName,skills:gao.split(' ')},bap:{name:bapName,skills:bap.split(' ')}});
+const at=(id,name,learn)=>({id,name,look:id,learn}), garden={id:'garden',name:'Nhà bà Nội',look:'garden',topic:'review'};
+const LAND=[
+  {id:'lang',name:'Làng mình',boss:'Gà khổng lồ',places:[
+    at('home','Nhà mình',E(1,'Chào hỏi','hello')),
+    at('pond','Ao cá',M('num1000 count','Số đến 1000','num1000','Đếm đến 10','count')),
+    garden,
+    at('tea','Nhà bà Dì',E(2,'Tên và tuổi','names')),
+    at('kitchen','Nhà bà Ngoại',M('add1000 hear','Cộng, trừ đến 1000','add1000 sub1000','Nghe số tiếng Anh','hear')),
+    at('forest','Nhà chú Khánh\ndì Kim',E(3,'Bạn bè, thầy cô','friends'))]},
+  {id:'pho',name:'Phố vui',boss:'Người máy',places:[
+    at('toys','Khu vui chơi',M('missing compare','Tìm số còn thiếu','missAdd','So sánh trong phạm vi 10','groups signs')),
+    at('clinic','Bệnh viện',E(4,'Cơ thể','body')),
+    at('newhouse','Nhà mới',M('tables split','Nhân chia 2 đến 5, đo độ dài','table25 table34 polyline','Mấy và mấy','split')),
+    at('stage','Sân khấu',E(5,'Sở thích','hobbies')),
+    at('fire','Trạm cứu hỏa',M('times67 shapes','Bảng nhân 6, 7','times6 times7','Hình phẳng','shapes')),
+    at('school','Trường học',E(6,'Trường học','rooms'))]},
+  {id:'dino',name:'Đảo khủng long',boss:'Khủng long nhí',places:[
+    at('nest','Tổ trứng',M('times89 pattern','Bảng nhân 8, 9','times8 times9','Xếp hình','pattern')),
+    at('herobase','Căn cứ\nsiêu nhân',E(7,'Hiệu lệnh trong lớp','commands')),
+    at('cave','Hang kho báu',M('divide add','Phép chia, tìm số','divide missMul missing','Phép cộng','add6 add10')),
+    at('fern','Rừng dương xỉ',E(8,'Đồ dùng học tập','things')),
+    at('volcano','Núi lửa',M('fraction subtract','Một phần mấy','fraction','Phép trừ','sub6 sub10')),
+    at('falls','Thác nước',M('circle mix','Trung điểm, hình tròn','midcircle','Cộng và trừ','mix10'))]},
+  {id:'castle',name:'Vương quốc công chúa',boss:'Rồng hồng',places:[
+    at('castle','Lâu đài',M('angle story','Góc và hình nhiều cạnh','angles polygons','Bài toán có lời văn','story10')),
+    at('dress','Nhà may váy',E(9,'Màu sắc','colours')),
+    at('jewel','Tiệm trang sức',M('solid solid','Khối lập phương, khối hộp','solids','Khối lập phương, khối hộp','solids1')),
+    at('unicorn','Đồng cỏ kỳ lân',E(10,'Giờ ra chơi','breaks')),
+    at('rose','Vườn hồng',M('mul2 where','Nhân hai chữ số, gấp và giảm','mul2 scale','Vị trí quanh em','where')),
+    at('ball','Dạ hội',E(11,'Gia đình','family'))]},
+  {id:'sea',name:'Biển xanh',boss:'Bạch tuộc',places:[
+    at('harbor','Bến cảng',M('remain tens','Chia có dư','remainder div2','Chục và đơn vị','tens')),
+    at('submarine','Tàu ngầm',E(12,'Nghề nghiệp','jobs')),
+    at('pirate','Đảo cướp biển',M('problems tens100','Bài toán có lời văn','problems twoStep','Số có hai chữ số','tens100')),
+    at('mermaid','Phố tiên cá',E(13,'Ngôi nhà','myhouse')),
+    at('reef','Rạn san hô',M('measure signs100','Đo dài, cân nặng, nhiệt độ','measure thermo','So sánh số có hai chữ số','signs100')),
+    at('lighthouse','Hải đăng',E(14,'Phòng ngủ','house'))]},
+  {id:'candy',name:'Xứ sở kẹo',boss:'Gấu dẻo',places:[
+    at('candygate','Cổng kẹo',M('mul3 sequence','Nhân, chia ba chữ số','mul3 div3','Dãy số, bảng số đến 100','sequence chart100')),
+    at('bakery','Tiệm bánh',E(15,'Bàn ăn','food')),
+    at('choco','Sông\nsô-cô-la',M('express longer','Biểu thức, gấp mấy lần','express howMany','Dài hơn, ngắn hơn','longer')),
+    at('cotton','Rừng kẹo bông',M('compare cm','Số có bốn chữ số','num10000 compare4','Đo bằng xăng-ti-mét','cm')),
+    at('jellytrain','Tàu kẹo dẻo',E(16,'Thú cưng','pets')),
+    at('icecream','Núi kem',M('roman span','Số La Mã, làm tròn số','roman round100','Ước lượng độ dài','span'))]},
+  {id:'ice',name:'Xứ băng tuyết',boss:'Người tuyết',places:[
+    at('igloo','Nhà cánh cụt',M('perimeter addtwo','Chu vi, diện tích','perimeter area','Cộng số có hai chữ số','add100a')),
+    at('snowvil','Làng tuyết',E(17,'Đồ chơi','toys')),
+    at('icelake','Hồ băng',M('add10k addtens','Cộng, trừ đến 10 000','add10k sub10k','Cộng hai số có hai chữ số','add100b')),
+    at('slope','Dốc tuyết',E(18,'Đang làm gì','doing')),
+    at('crystal','Hang pha lê',M('mul4 subtwo','Nhân, chia bốn chữ số','mul4 div4','Trừ số có hai chữ số','sub100a')),
+    at('icecastle','Lâu đài băng',M('num100k subtens','Số đến 100 000','num100k round1000','Trừ hai số có hai chữ số','sub100b'))]},
+  {id:'space',name:'Vũ trụ',boss:'Quái vật nhớ nhà',places:[
+    at('launch','Bệ phóng',E(19,'Ngoài trời','outdoor')),
+    at('moon','Mặt trăng',M('add100k mixtens','Cộng, trừ đến 100 000','add100k sub100k','Cộng trừ trong phạm vi 100','mix100')),
+    at('station','Trạm vũ trụ',M('clock clock','Đồng hồ, lịch, tiền Việt Nam','clock5 calendar money','Xem giờ đúng','clock1')),
+    at('alien','Phố người\nngoài hành tinh',E(20,'Ở sở thú','zoo')),
+    at('ring','Vành đai sao',M('mul5 week','Nhân, chia năm chữ số','mul5 div5','Các ngày trong tuần','week')),
+    at('robotland','Hành tinh\nngười máy',M('data calendar','Số liệu và khả năng','data chance','Xem lịch','calendar1'))]}
 ];
 
-const BAP=[
-  math('bap','count-bap','home','Đếm đến 10','Toán 1',[
-    m('vang','Cứu Hạt Tiêu!','Siêu nhân gỡ len','Meo! Hạt Tiêu vồ cuộn len, ai dè bị cuộn len vồ lại. Siêu nhân Bắp đếm cho đúng để gỡ len cho Hạt Tiêu nhé!','Đếm để tìm đồ','Xếp đồ về đúng chỗ','Meo! Hạt Tiêu thoát rồi. Siêu nhân Bắp đếm giỏi quá!','count','bed door window desk chair')]),
-  eng('bap','body-bap','clinic','Cơ thể','Unit 4',[
-    m('cun','Mimi đau, gâu!','Bác sĩ Bắp khám cho Mimi cún','Gâu gâu! Mimi chạy nhanh quá nên té. Bác sĩ Bắp khám cho Mimi nhé!','Tìm chỗ Mimi cún bị đau','Dán băng cho Mimi cún','Gâu gâu! Mimi hết đau rồi. Bác sĩ Bắp giỏi quá!')],'body'),
-  math('bap','hear-bap','toys','Nghe số tiếng Anh','Toán 1',[
-    m('cun','Vòng đứng rồi!','Bấm số cho vòng quay','Gâu gâu! Vòng quay chỉ nghe số tiếng Anh thôi. Bắp nghe rồi bấm số giúp Mimi nhé!','Nghe rồi chọn số','Cho vòng quay chạy','Gâu gâu! Quay vèo vèo luôn. Tai Bắp thính ghê!','hear','ball train car kite robot')]),
-  eng('bap','hobbies-bap','stage','Sở thích','Unit 5',[
-    m('cun','Mimi run quá!','Mimi cún lên sân khấu','Gâu gâu! Mimi sắp diễn mà run quá, chưa biết làm gì. Bắp chọn tiết mục giúp Mimi nhé!','Chọn tiết mục','Đưa tiết mục lên bục','Gâu gâu! Khán giả vỗ tay quá trời. Cảm ơn đạo diễn Bắp!')],'hobbies'),
-  eng('bap','rooms-bap','school','Trường học','Unit 6',[
-    m('mimi','Lớp ở đâu?','Dắt Mimi mèo đi thăm trường','Meo! Trường to quá, Mimi không biết phòng nào với phòng nào. Bắp dắt Mimi đi nhé!','Tìm từng phòng','Ghim hình lên bảng','Meo! Mimi biết hết các phòng rồi. Mai Mimi đi học với Bắp!')],'rooms'),
-  math('bap','compare-bap','tea','Nhiều hơn, ít hơn','Toán 1',[
-    m('vang','Bên nào nhiều?','Đĩa bánh nào nhiều hơn','Meo! Hạt Tiêu muốn đĩa có nhiều bánh hơn. Bắp nhìn giúp Hạt Tiêu nhé!','So sánh hai đĩa bánh','Bày bánh lên bàn','Meo! Đúng đĩa Hạt Tiêu thích rồi. Bắp tinh mắt ghê!','groups','cookie candy cake cookie candy'),
-    m('mimi','Số nào lớn?','Cá sấu há miệng','Meo! Dấu này giống miệng cá sấu, luôn há về số lớn hơn. Bắp đặt dấu giúp Mimi nhé!','So sánh hai số','Bày bánh lên bàn','Meo! Đặt dấu đúng hết rồi. Bắp thông minh quá!','signs','cake cookie bread candy cake')]),
-  eng('bap','colours-bap','kitchen','Màu sắc','Unit 9',[
-    m('vang','Bánh xám xịt!','Tô màu bánh khủng long','Meo! Bà Ngoại làm bánh khủng long mà chưa có màu gì hết. Bắp tìm màu cho bánh nhé, Hạt Tiêu đói rồi!','Tìm màu cho vào giỏ','Bày màu ra đĩa','Meo! Bánh khủng long ngầu quá, Hạt Tiêu không nỡ ăn luôn. Cảm ơn Bắp!'),
-    m('cun','Thiếu màu rồi!','Thêm màu cho bánh','Gâu gâu! Cái đuôi khủng long còn thiếu mấy màu nữa. Bắp tìm nốt giúp Mimi nhé!','Tìm màu cho vào giỏ','Bày màu ra đĩa','Gâu gâu! Đủ màu rồi. Mimi cắn thử cái đuôi được chưa, Bắp ơi?')],'colours'),
-  eng('bap','breaks-bap','forest','Giờ ra chơi','Unit 10',[
-    m('mimi','Cao quá, meo!','Bóng mắc trên cây','Meo! Giờ ra chơi, bóng bay lên cây. Mimi leo lên lấy rồi không xuống được. Siêu nhân Bắp cứu Mimi với!','Gọi tên trò chơi','Bắc thang cho Mimi mèo','Meo! Mimi với bóng đều xuống rồi. Siêu nhân Bắp giỏi quá!')],'breaks'),
-  math('bap','shapes-bap','newhouse','Hình khối quanh em','Toán 1',[
-    m('mimi','Kẹt thùng rồi!','Lắp nhà bằng các hình','Meo! Nhà mới được lắp từ hình tròn, hình vuông, hình tam giác. Bắp tìm hình giúp Mimi nhé!','Tìm đúng hình','Lắp hình vào nhà','Meo! Nhà xong rồi. Bắp là kỹ sư nhí đó!','shapes','circle square triangle rectangle circle')]),
-  math('bap','add-bap','nest','Phép cộng','Toán 1',[
-    m('cun','Kẹt trứng rồi!','Đếm trứng khủng long','Gâu gâu! Tổ này nhiều trứng khủng long quá. Bắp cộng số trứng giúp Mimi nhé!','Cộng số trứng','Đặt trứng vào tổ','Gâu gâu! Đủ trứng rồi. Khủng long mẹ cảm ơn Bắp đó!','add6','dino-egg dino-egg dino-egg dino-egg dino-egg'),
-    m('vang','Trứng nở rồi!','Khủng long con ra đời','Meo! Trứng nở rồi, khủng long con chạy khắp nơi. Bắp cộng xem có mấy bạn nhé!','Đếm khủng long con','Dắt các bạn về tổ','Meo! Các bạn về tổ hết rồi. Bắp cộng nhanh ghê!','add10','dino dino-egg dino dino-egg dino')]),
-  eng('bap','family-bap','herobase','Gia đình','Unit 11',[
-    m('cun','Gọi siêu nhân!','Gia đình siêu nhân','Gâu gâu! Cả nhà Bắp ai cũng là siêu nhân hết. Bắp gọi từng người về căn cứ giúp Mimi nhé!','Gọi cả nhà','Mời vào ống sáng','Gâu gâu! Cả nhà siêu nhân đủ mặt, có cả chị Gạo nữa nè. Bắp ngầu quá!')],'family'),
-  math('bap','subtract-bap','fern','Phép trừ','Toán 1',[
-    m('mimi','Bạn trốn rồi!','Khủng long trốn tìm','Meo! Mấy bạn khủng long đang chơi trốn tìm. Bắp tính xem còn mấy bạn ở ngoài nhé!','Trừ số bạn đi trốn','Dắt các bạn ra đường','Meo! Tìm được hết rồi. Bắp trừ giỏi ghê!','sub6','dino dino dino dino dino'),
-    m('cun','Mất xương rồi!','Tìm xương cho Mimi cún','Gâu gâu! Mimi có nhiều xương mà rơi mất trong rừng. Bắp tính xem còn mấy khúc nhé!','Tính số xương còn lại','Gom xương ra đường','Gâu gâu! Xương đây rồi. Mimi thương Bắp nhất!','sub10','bone bone bone bone bone')]),
-  eng('bap','jobs-bap','cave','Nghề nghiệp','Unit 12',[
-    m('vang','Tối quá, meo!','Đội thám hiểm hang','Meo! Hang khủng long tối thui, đi một mình Hạt Tiêu sợ lắm. Bắp rủ thêm người đi cùng nhé!','Tìm người vào đội','Mời mọi người lên xe','Meo! Có bác sĩ, có đầu bếp, hết sợ rồi. Lớn lên Bắp muốn làm nghề gì?')],'jobs'),
-  math('bap','mix-bap','volcano','Cộng và trừ','Toán 1',[
-    m('mimi','Mimi dính tro!','Nướng bánh ở núi lửa','Meo! Núi lửa nóng quá, nướng bánh được luôn. Mà Mimi ăn vụng nên đếm lộn hết rồi. Bắp cộng trừ giúp Mimi nhé!','Cộng trừ cho đúng','Bày bánh lên đá nóng','Meo! Không lộn cái nào nữa. Bắp cộng trừ đều giỏi!','mix10','bread cookie cake cookie bread')]),
-  math('bap','tens-bap','falls','Chục và đơn vị','Toán 1',[
-    m('vang','Sợ ướt lắm!','Nhặt ngọc bên thác','Meo! Hạt Tiêu làm rơi túi ngọc bên thác mà không dám xuống nước. Bắp xâu 10 hạt thành một chuỗi rồi đếm giúp nhé!','Đếm chục và đơn vị','Nhờ khủng long chở ngọc qua thác','Meo! Không thiếu hạt nào, lông cũng không ướt. Bắp đếm tới 20 luôn!','tens','pearl gem pearl ring pearl')]),
-  eng('bap','house-bap','castle','Đồ đạc trong nhà','Unit 13, 14',[
-    m('mimi','Mimi kẹt tháp!','Phòng của hiệp sĩ Bắp','Meo! Phòng hiệp sĩ trên tháp trống trơn, không có chỗ ngủ luôn. Bắp tìm đồ cho phòng giúp Mimi nhé!','Tìm đồ cho phòng','Đưa đồ lên bậc thang','Meo! Có giường rồi, Mimi ngủ trước nha. Cảm ơn hiệp sĩ Bắp!')],'house'),
-  math('bap','sequence-bap','jewel','Dãy số','Toán 1',[
-    m('vang','Ngọc rơi rồi!','Xâu ngọc theo dãy số','Meo! Mỗi hạt ngọc có một số, xâu đúng dãy mới đẹp. Bắp tìm số còn thiếu giúp Hạt Tiêu nhé!','Tìm số còn thiếu','Bày ngọc lên kệ','Meo! Chuỗi ngọc đẹp quá. Bắp nhìn dãy số là biết liền!','sequence','gem pearl ring gem pearl')]),
-  eng('bap','food-bap','rose','Đồ ăn, thức uống','Unit 15',[
-    m('mimi','Mimi đói!','Thực đơn vườn hồng','Meo! Vườn hồng mở tiệc mà chưa có thực đơn, Mimi đói muốn xỉu. Bắp chọn món cho Mimi nhé!','Chọn món ăn','Treo thực đơn lên cổng hoa','Meo! Món nào Mimi cũng muốn ăn. Bắp chọn khéo ghê!'),
-    m('cun','Thêm món, gâu!','Thêm món cho Mimi cún','Gâu gâu! Thực đơn còn thiếu mấy món Mimi thích. Bắp tìm thêm giúp Mimi nhé!','Tìm thêm món ăn','Treo thực đơn lên cổng hoa','Gâu gâu! Đủ món rồi, Mimi vui quá chạy ba vòng luôn. Cảm ơn Bắp!')],'food'),
-  eng('bap','pets-bap','dress','Con vật','Unit 16',[
-    m('mimi','Mimi quấn chỉ!','May áo cho các bạn thú','Meo! Các bạn thú muốn có áo siêu nhân mà Mimi may hoài toàn bị quấn chỉ. Bắp gọi từng bạn vào thử áo nhé!','Gọi tên các bạn thú','Treo áo lên móc','Meo! Ai cũng có áo rồi, Mimi cũng gỡ được chỉ. Cảm ơn Bắp!')],'pets'),
-  eng('bap','toys-bap','unicorn','Đồ chơi','Unit 17',[
-    m('cun','Xe trống rồi!','Kỳ lân chở đồ chơi','Gâu gâu! Xe kỳ lân đi phát đồ chơi mà trên xe trống trơn. Bắp chất đồ chơi lên giúp Mimi nhé!','Tìm đồ chơi','Chất đồ chơi lên xe','Gâu gâu! Xe đầy rồi. Mimi chỉ mượn quả bóng một chút thôi nha Bắp!'),
-    m('vang','Thiếu xe rồi!','Kỳ lân kéo đoàn xe','Meo! Kỳ lân khỏe lắm, kéo được cả xe tải với máy bay luôn. Bắp tìm đủ xe cho Hạt Tiêu nhé!','Tìm xe và tàu','Chất hết lên xe','Meo! Xe chở xe, vui ghê. Bắp là trưởng đoàn xe đó!')],'toys'),
-  math('bap','clock-bap','ball','Xem giờ đúng','Toán 1',[
-    m('cun','Trễ giờ rồi!','Đồng hồ đêm dạ hội','Gâu gâu! Dạ hội sắp bắt đầu mà Mimi không biết xem giờ. Bắp xem đồng hồ giúp Mimi nhé!','Xem đồng hồ','Thắp nến cho dạ hội','Gâu gâu! Đúng giờ luôn, mình vào nhảy thôi. Cảm ơn Bắp!','clock1','clock crown star clock heart')])
-];
-export const TOPICS=[...GAO,...BAP];
+// Mã chủ đề đã có trong dữ liệu lưu của các bé, giữ nguyên để không mất tiến độ.
+const OLD={gao:{body:'body',food:'food',pets:'animals'},bap:{}}, idOf=(kid,x)=>OLD[kid][x]??`${x}-${kid}`;
+const tale=(kid,[who,sos,title,ask,step1,step2,done,things])=>{const say=x=>x.replaceAll('{be}',KIDS[kid].name); return {who,sos,title:say(title),ask:say(ask),step1:say(step1),step2:say(step2),done:say(done),...things&&{things:things.split(' ').map(x=>x+'.svg')}}};
+const span=ns=>{const n=[...new Set(ns)].sort((a,b)=>a-b); return n.length>1?`bài ${n[0]} đến ${n.at(-1)}`:`bài ${n[0]}`};
+function topicOf(kid,p){
+  const L=p.learn, base={kid,scene:p.id};
+  if(L.unit) return {...base,id:idOf(kid,L.words),kind:'words',name:L.name,unit:'Unit '+L.unit,words:WORDS[L.words],missions:ENGLISH[L.unit].map(x=>tale(kid,x))};
+  const {name,skills}=L[kid], stories=kid==='gao'?MATH3:MATH1, ids=L.id.split(' ');
+  return {...base,id:`${ids[kid==='gao'?0:1]}-${kid}`,kind:'math',name,unit:`Toán ${KIDS[kid].grade}, ${span(skills.flatMap(k=>LESSONS[kid][k]))}`,missions:skills.map(k=>({...tale(kid,stories[k]),math:k}))};
+}
+const topicsIn=kid=>LAND.flatMap(m=>{
+  const mine=m.places.filter(p=>p.learn).map(p=>topicOf(kid,p));
+  // Trạm ôn tập trộn từ, câu và toán của cả bản đồ.
+  return [...mine,{kid,scene:'boss'+m.id,id:`boss-${m.id}-${kid}`,kind:'mix',name:'Ôn tập '+m.name,unit:'Trạm ôn tập',from:mine,missions:[tale(kid,BOSS[m.id])]}];
+});
+export const TOPICS=Object.keys(KIDS).flatMap(topicsIn);
 
 // Thứ tự là thứ tự trên đường đi, đi hết bản đồ này thì qua bản đồ sau.
-const at=(id,name)=>({id,name,look:id,topic:Object.fromEntries(Object.keys(KIDS).map(k=>[k,TOPICS.find(t=>t.kid===k&&t.scene===id).id]))});
-export const MAPS=[
-  {id:'lang',name:'Làng mình',places:[
-    at('home','Nhà mình'),
-    at('clinic','Bệnh viện'),
-    at('toys','Khu vui chơi'),
-    at('stage','Sân khấu'),
-    {id:'garden',name:'Nhà bà Nội',look:'garden',topic:'review'},
-    at('school','Trường học'),
-    at('tea','Nhà bà Dì'),
-    at('kitchen','Nhà bà Ngoại'),
-    at('forest','Nhà chú Khánh\ndì Kim'),
-    at('newhouse','Nhà mới')]},
-  {id:'dino',name:'Đảo khủng long',places:[
-    at('nest','Tổ trứng'),
-    at('herobase','Căn cứ\nsiêu nhân'),
-    at('fern','Rừng dương xỉ'),
-    at('cave','Hang kho báu'),
-    at('volcano','Núi lửa'),
-    at('falls','Thác nước')]},
-  {id:'castle',name:'Vương quốc công chúa',places:[
-    at('castle','Lâu đài'),
-    at('jewel','Tiệm trang sức'),
-    at('rose','Vườn hồng'),
-    at('dress','Nhà may váy'),
-    at('unicorn','Đồng cỏ kỳ lân'),
-    at('ball','Dạ hội')]}
-];
+const link=id=>Object.fromEntries(Object.keys(KIDS).map(k=>[k,TOPICS.find(t=>t.kid===k&&t.scene===id).id]));
+export const MAPS=LAND.map(({id,name,boss,places})=>({id,name,places:[...places.map(p=>p.topic?p:{id:p.id,name:p.name,look:p.look,topic:link(p.id)}),{id:'boss'+id,name:'Trạm\n'+boss,look:'boss'+id,boss:true,topic:link('boss'+id)}]}));
 
 // Nhiệm vụ ôn từ đã học, chơi lại bao nhiêu lần cũng được, pate nhân đôi.
 export const REVIEW={title:'Kiếm pate cho các bạn',ask:'Meo! Hạt Tiêu ngửi thấy mùi pate trong vườn nhà bà Nội. Mình cùng đi tìm nhé! Mỗi hộp pate là được các bạn giúp một lần đó.',step1:'Tìm pate trong bụi hoa',step2:'Gom pate lại',done:'Nhiều pate quá! Hạt Tiêu, Mimi mèo và Mimi cún mê lắm đây!',review:true};
@@ -269,4 +316,4 @@ export const MATH_CLIPS=[
   'Which has more?','Which has fewer?','Which number is the biggest?','Which number is the smallest?','What shape is this?','Find the shape.',
   'circle','square','triangle','rectangle'];
 // Mọi câu tiếng Anh cần thu giọng.
-export const VOICE=[...new Set([...TOPICS.flatMap(t=>t.words??[]).flatMap(x=>[x.en,x.ex]),...PRAISE,YAY,ALMOST,'Hello! Let\'s play!',...MATH_CLIPS])];
+export const VOICE=[...new Set([...TOPICS.flatMap(t=>t.words??[]).flatMap(x=>[x.en,x.ex]),...PRAISE,YAY,ALMOST,'Hello! Let\'s play!',...MATH_CLIPS,...CLIPS])];
