@@ -340,39 +340,63 @@ function mission(m){
     ask();
   }
 
-  // Bước 3: ghép chữ
+  // Bước 3: ghép chữ. Bấm chữ nào là chữ đó vào ô, đủ chữ mới chấm, nên bấm bừa không qua được.
+  // Sai lần 1 thì giữ chữ đúng và sửa chữ sai. Sai lần 2 thì xem đáp án, mất pate của từ đó, cuối bài ghép lại một lần.
   function spell(){
     talk.textContent=info.step2+' nào!'; streak=0;
-    const queue=shuffle(round);
+    const queue=shuffle(round).map(w=>({w,retry:false})); let first=true;
     const ask=()=>{
       settle();
-      const w=queue.shift(); if(!w) return finish();
-      const letters=[...w.en.replace(/ /g,'')], tiles=makeTiles(w.en,Math.random,KIDS[who].grade); let n=0, bad=0, stuck=false, slip=null, slipAt=0; hold(400); current={key:w.en,letters};
+      const item=queue.shift(); if(!item) return finish();
+      const {w,retry}=item, letters=[...w.en.replace(/ /g,'')], tiles=makeTiles(w.en,Math.random,KIDS[who].grade), put=letters.map(()=>null), fixed=new Set();
+      let busy=false, wrong=0; hold(400); current={key:w.en,letters};
       task.innerHTML=`<div class="q spell"><img src="img/${w.img}" alt=""><div class="word"><b>${w.vi}</b><button class="btn hear" id="hear" aria-label="Nghe từ này">${ICON.sound}</button></div></div>
         <div class="slots ${letters.length>7?'long':''}" aria-label="Ô ghép chữ">${[...w.en].map(c=>c===' '?'<u></u>':`<i ${small()?`data-c="${c}"`:''}></i>`).join('')}</div>
         <div class="tiles">${tiles.map(c=>`<button lang="en">${c}</button>`).join('')}</div><div class="after">${helpBtn()}</div>`;
+      if(retry) talk.textContent='Ghép lại từ này nha!';
       $('#hear').onclick=()=>say(w.en); later(()=>say(w.en),400);
-      const slots=$$('.slots i'), btns=$$('.tiles button'); slots[0].classList.add('now');
-      const light=()=>btns.find(x=>!x.disabled&&x.textContent===letters[n]).classList.add('hint');
-      $('#help')?.addEventListener('click',()=>{if(n===letters.length||early()) return; if($('.tiles .hint')){talk.textContent=`Chữ đang sáng nè ${me()}!`; return}
+      const slots=$$('.slots i'), btns=$$('.tiles button');
+      const mark=()=>slots.forEach((x,i)=>{x.className=fixed.has(i)?'on dung':put[i]?'on':i===put.indexOf(null)?'now':''}); mark();
+      const back=i=>{if(!put[i]||fixed.has(i)) return; put[i].disabled=false; put[i]=null; slots[i].textContent=''; mark()};
+      const lit=()=>$('.tiles .hint');
+      $('#help').addEventListener('click',()=>{
+        if(busy||early()) return; if(lit()){talk.textContent=`Chữ đang sáng nè ${me()}!`; return}
         if(!askCats(w.en)) return;
-        const need=letters.slice(n); prank(btns.filter(x=>{if(x.disabled) return false; const k=need.indexOf(x.textContent); if(k<0) return true; need.splice(k,1); return false}).slice(0,1)); light()});
-      const tap=b=>{
-        if(!b||b.disabled||n===letters.length||early()) return;
-        if(b.textContent!==letters[n]){
-          const now=performance.now(); if(b===slip&&now-slipAt<400) return; slip=b; slipAt=now;
-          bad++; play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-          if(bad>=2){stuck=true; light(); talk.textContent=`Chữ đang sáng nè ${me()}!`}
-          return;
-        }
-        play('pop',n); b.disabled=true; btns.forEach(x=>x.classList.remove('hint'));
-        slots[n].textContent=letters[n]; slots[n].className='on'; n++; bad=0;
-        if(n<letters.length){slots[n].classList.add('now'); return}
-        if(stuck){misses[w.en]=(misses[w.en]??0)+1; streak=0}
+        put.forEach((b,i)=>b&&b.textContent!==letters[i]&&back(i)); // gỡ chữ sai rồi mới chỉ chữ tiếp theo
+        const need=letters.filter((_,i)=>!put[i]), next=need[0];
+        prank(btns.filter(x=>{if(x.disabled) return false; const k=need.indexOf(x.textContent); if(k<0) return true; need.splice(k,1); return false}).slice(0,1));
+        btns.find(x=>!x.disabled&&x.textContent===next)?.classList.add('hint');
+      });
+      const win=()=>{
         advance(w,2); $('.slots').classList.add('full'); later(()=>cheer($('.slots')),200); later(()=>say(w.en,pick(PRAISE)),700); thenGo(ask,3000);
       };
+      const check=()=>{
+        const ok=put.map((b,i)=>b.textContent===letters[i]), n=ok.filter(Boolean).length;
+        if(n===ok.length) return win();
+        wrong++; streak=0; play('wrong'); act('tilt','think',1600);
+        slots.forEach((x,i)=>x.classList.add(ok[i]?'dung':'sai'));
+        if(wrong===1){
+          const text=n?`Đúng ${n} chữ rồi! Nghe lại rồi sửa chữ đỏ nha.`:'Gần được rồi! Nghe lại rồi ghép lại nha.';
+          talk.textContent=text; later(()=>say(...read1(text),w.en),500);
+          later(()=>{ok.forEach((good,i)=>good?fixed.add(i):back(i)); busy=false; mark()},1500); return;
+        }
+        misses[w.en]=(misses[w.en]??0)+1;
+        const text=`Nhìn kỹ nè: ${w.en}!${retry?'':' Lát nữa mình ghép lại nha.'}`; talk.textContent=text;
+        later(()=>{slots.forEach((x,i)=>{x.textContent=letters[i]; x.className='on dung'}); say(ALMOST,w.en,w.en)},900);
+        btns.forEach(x=>x.disabled=true);
+        later(()=>{$('.after').innerHTML='<button class="btn main" id="go">Tớ nhớ rồi</button>'; $('#go').onclick=()=>{if(retry) advance(w,2); else queue.push({w,retry:true}); ask()}},1800);
+      };
+      const tap=b=>{
+        const i=put.indexOf(null); if(!b||b.disabled||busy||i<0||early()) return;
+        const h=lit(); if(h&&b!==h){b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return}
+        h?.classList.remove('hint'); play('pop',i); b.disabled=true; put[i]=b; slots[i].textContent=b.textContent; mark();
+        if(first){first=false; talk.textContent='Bấm nhầm thì chạm vào ô để gỡ chữ ra nha!'}
+        if(!put.includes(null)){busy=true; later(check,350)}
+      };
+      const undo=i=>{if(!busy&&put[i]&&!fixed.has(i)){play('flip'); back(i)}};
       $('.tiles').onclick=e=>tap(e.target.closest('button'));
-      onKey=e=>{const k=e.key.toLowerCase(); if(/^[a-z]$/.test(k)) tap(btns.find(b=>!b.disabled&&b.textContent===k))};
+      $('.slots').onclick=e=>undo(slots.indexOf(e.target.closest('i')));
+      onKey=e=>{const k=e.key.toLowerCase(); if(k==='backspace'){e.preventDefault(); undo(put.findLastIndex((b,i)=>b&&!fixed.has(i)))} else if(/^[a-z]$/.test(k)) tap(btns.find(b=>!b.disabled&&b.textContent===k))};
     };
     ask();
   }

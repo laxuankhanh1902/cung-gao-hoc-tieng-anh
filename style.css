@@ -122,6 +122,7 @@ kbd{display:none;position:absolute;left:10px;top:8px;font:700 14px Baloo,sans-se
 .slots i{font-style:normal;width:clamp(34px,11vw,48px);height:54px;border-radius:14px;border:3px dashed var(--dash);display:grid;place-items:center;font-size:32px;font-weight:800;color:var(--rose)}
 .slots u{width:14px}.slots .now{background:#fff;border-color:var(--rose)}
 .slots .on{border:0;background:#fff;box-shadow:0 4px 0 var(--line);animation:pop .3s}
+.slots .on{cursor:pointer}.slots .dung{background:#dff6d8;color:#2c7a3a;box-shadow:0 4px 0 #b5dfaa;cursor:default}.slots .sai{background:#ffe0e0;color:#c2263f;box-shadow:0 4px 0 #f3b3ba;animation:shake .4s}
 .slots.full i{background:#fff2b8;animation:jump .4s ease-out}
 .tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .tiles button{width:48px;height:56px;border-radius:16px;background:var(--rose);color:#fff;font-size:30px;font-weight:800;box-shadow:0 5px 0 var(--rose-d);transition:opacity .2s}
