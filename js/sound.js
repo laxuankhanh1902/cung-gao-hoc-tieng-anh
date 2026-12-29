@@ -52,12 +52,40 @@ const file=text=>'audio/'+text.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-
 let queue=[], turn=0;
 const next=()=>{
   const t=queue.shift(); if(!t) return;
-  if(t.vi) return speakVi(t.vi,1.05,.85,next);
+  if(t.vi) return speakVi(t.vi,1.05,t.rate??.85,next);
+  if(t.sum) return playSum(t.sum);
   el.src=file(t); el.play().catch(e=>{if(e.name!=='AbortError') robot(t)});
 };
 el.addEventListener('ended',next);
 
-// Đọc lần lượt nhiều câu: chuỗi là tiếng Anh thu sẵn, {vi:'...'} là tiếng Việt.
+// Câu toán gồm nhiều cụm thu sẵn trong audio/toan/ (xem phrases trong mathkit.js). Nối thành một đoạn rồi mới phát, để không khựng khi đổi file.
+const HZ=24000, PAUSE={mid:.03,end:.22}, clips=new Map();
+const sumFile=p=>file(p.text).replace('audio/','audio/toan/'+(p.mid?'m-':''));
+const load=url=>{
+  if(!clips.has(url)) clips.set(url,fetch(url).then(r=>{if(!r.ok) throw Error(url); return r.arrayBuffer()})
+    .then(b=>new OfflineAudioContext(1,1,HZ).decodeAudioData(b)).then(b=>{ // bỏ khoảng lặng mà mp3 tự thêm ở hai đầu
+      const x=b.getChannelData(0); let i=0, j=x.length; while(i<j&&Math.abs(x[i])<.004) i++; while(j>i&&Math.abs(x[j-1])<.004) j--; return x.slice(i,j)}).catch(e=>{clips.delete(url); throw e}));
+  return clips.get(url);
+};
+export const warm=parts=>parts.forEach(p=>load(sumFile(p)).catch(()=>{}));
+function wav(list,parts){
+  const gaps=parts.map((p,i)=>i<parts.length-1?Math.round(HZ*(p.mid?PAUSE.mid:PAUSE.end)):Math.round(HZ*.05));
+  const n=list.reduce((s,x,i)=>s+x.length+gaps[i],0), v=new DataView(new ArrayBuffer(44+n*2)), str=(at,s)=>[...s].forEach((c,i)=>v.setUint8(at+i,c.charCodeAt(0)));
+  str(0,'RIFF'); v.setUint32(4,36+n*2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,HZ,true); v.setUint32(28,HZ*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,n*2,true);
+  let at=44; list.forEach((x,i)=>{for(const s of x){v.setInt16(at,Math.max(-1,Math.min(1,s))*32767,true); at+=2} at+=gaps[i]*2});
+  return new Blob([v],{type:'audio/wav'});
+}
+let last='';
+async function playSum(parts){
+  const mine=turn;
+  try{
+    const blob=wav(await Promise.all(parts.map(p=>load(sumFile(p)))),parts); if(mine!==turn) return;
+    URL.revokeObjectURL(last); el.src=last=URL.createObjectURL(blob); el.playbackRate=1; await el.play();
+  }catch(e){if(mine===turn&&e.name!=='AbortError') robot(parts.map(p=>p.text).join(' '))}
+}
+
+// Đọc lần lượt nhiều câu: chuỗi là tiếng Anh thu sẵn, {vi:'...'} là tiếng Việt, {sum:[cụm]} là câu toán.
 export function say(...texts){hush(); queue=texts; next()}
 export const hush=()=>{queue=[]; turn++; el.pause(); try{speechSynthesis.cancel()}catch{}};
 export const preload=texts=>texts.forEach(t=>fetch(file(t)).catch(()=>{}));

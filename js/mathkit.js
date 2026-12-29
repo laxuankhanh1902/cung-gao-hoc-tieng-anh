@@ -10,6 +10,20 @@ export function numWords(n){
   return [SMALL[Math.floor(n/unit)]+(big?' thousand':' hundred'),...rest?[...rest<100?['and']:[],...numWords(rest)]:[]];
 }
 
+// Gom các đoạn rời thành cụm đọc liền: three hundred, and, forty, five → "three hundred and" + "forty five".
+// mid: cụm nằm giữa câu, thu với giọng còn nói tiếp. Mỗi cụm có một file trong audio/toan/.
+export function phrases(clips){
+  const out=[], unit=x=>SMALL.indexOf(x)>0&&SMALL.indexOf(x)<10;
+  for(let i=0;i<clips.length;i++){
+    let t=clips[i]; const has=x=>clips[i+1]===x, join=()=>{t+=' '+clips[++i]};
+    if(TENS.includes(t)&&unit(clips[i+1])||t==='oh'||t==='Today is') join();
+    if(has('thousand')) join(); else if(/^\w+ hundred$/.test(t)&&has('and')) join();
+    if(has('of')||has('o\'clock')) join();
+    out.push(t);
+  }
+  return out.map((text,i)=>({text,mid:i<out.length-1&&!/[.?!]$/.test(text)&&!/^[A-Z]/.test(out[i+1])}));
+}
+
 export const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 export const int=(rng,a,b)=>a+Math.floor(rng()*(b-a+1));
 export const mix=(list,rng)=>{const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]} return a};

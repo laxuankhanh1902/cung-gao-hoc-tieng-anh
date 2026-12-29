@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {TOPICS,MAPS,VOICE} from '../js/words.js';
 import {WARDROBE} from '../js/wardrobe.js';
+import {makeMath,SKILL_IDS} from '../js/math.js';
+import {phrases,numWords} from '../js/mathkit.js';
 import {splitRounds,missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,unitsOf,AVOID,earnPate,pickReview,learned,toggle,wearOf,route} from '../js/core.js';
 
 const seeded=n=>()=>(n=(n*16807)%2147483647)/2147483647;
@@ -120,6 +122,15 @@ test('giọng đọc: câu nào cũng có file thu sẵn, không câu nào trùn
   const file=x=>x.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')+'.mp3';
   assert.equal(new Set(VOICE.map(file)).size,VOICE.length);
   const missing=VOICE.filter(x=>!existsSync(new URL('../audio/'+file(x),import.meta.url))); assert.deepEqual(missing,[]);
+});
+
+test('giọng đọc toán: số nào từ 0 tới 100 000 và câu nào cũng có cụm thu sẵn',()=>{
+  const need=new Set(), add=c=>phrases(c).forEach(p=>need.add((p.mid?'m-':'')+p.text.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')));
+  for(let n=0;n<=100000;n+=n<10000?1:7){add(numWords(n)); add([...numWords(n),'plus'])}
+  for(let k=1;k<=100;k++){add(numWords(k*1000)); add([...numWords(k*1000),'plus'])}
+  for(const k of SKILL_IDS) for(let i=0;i<200;i++) for(const q of makeMath(k)){add(q.say); add(q.after)}
+  assert.deepEqual([...need].filter(x=>!existsSync(new URL(`../audio/toan/${x}.mp3`,import.meta.url))),[]);
+  assert.deepEqual(phrases([...numWords(345),'plus',...numWords(45020)]).map(p=>p.text),['three hundred and','forty five','plus','forty five thousand','and','twenty']);
 });
 
 test('đường đi: xong nhà này mới mở nhà kế, đi hết được cả tám bản đồ',()=>{

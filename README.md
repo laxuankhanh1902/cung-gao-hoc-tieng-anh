@@ -36,7 +36,7 @@ Sau đó mở <http://localhost:8000>. Mở thẳng file `index.html` sẽ khôn
 | Phòng của hai bé | `js/room.js` |
 | Hình ba bạn thú và đồ của các bạn | `js/art.js`, `js/dog.js`, `js/petwear.js` |
 
-Sau khi sửa, chạy `npm test` để kiểm tra. Từ mới cần có hình và file giọng đọc, thiếu thì test sẽ báo.
+Sau khi sửa, chạy `npm test` để kiểm tra. Từ mới cần có hình và file giọng đọc, thiếu thì test sẽ báo. Số và câu toán đọc theo cụm thu sẵn trong `audio/toan/`, cách chia cụm ở hàm `phrases` trong `js/mathkit.js`; file có `m-` ở đầu là cụm đứng giữa câu.
 
 Muốn cho máy tự chơi thử một bản đồ trên Chrome: `node test/play.cjs http://localhost:8000/ 390x844 bap - dino`.
 

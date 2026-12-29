@@ -1,6 +1,7 @@
 import {KIDS,MAPS,TOPICS,REVIEW,HELP,PRAISE,YAY,ALMOST} from './words.js';
 import {missionsOf,makeBoss,unitsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,shuffle,learned,pickReview,earnPate,toggle,wearOf,ownedBy,route} from './core.js';
 import {makeMath,mathView,optView} from './math.js';
+import {phrases} from './mathkit.js';
 import {kidSvg,wearIcon} from './kids.js';
 import {room} from './room.js';
 import {LINES2} from './gifts2.js';
@@ -10,7 +11,7 @@ import * as castle from './scenes-castle.js';
 import * as sea from './scenes-sea.js';
 import * as sweet from './scenes-sweet.js';
 import * as space from './scenes-space.js';
-import {unlock,unlockSfx,play,say,sayVi,hush,preload,setSfx} from './sound.js';
+import {unlock,unlockSfx,play,say,sayVi,hush,preload,warm,setSfx} from './sound.js';
 
 const LANDS=[dino,castle,sea,sweet,space], SCENES=Object.assign({},village,...LANDS.map(x=>x.scenes)), LOOKS=Object.assign({},houses,...LANDS.map(x=>x.place));
 document.head.append(Object.assign(document.createElement('style'),{textContent:LANDS.map(x=>x.css??'').join('\n')}));
@@ -379,8 +380,8 @@ function mission(m){
         thenGo(()=>{b.classList.remove('miss'); locked=false; if(tries===2) offer(key,aid,()=>{shuffle(bad())[0].disabled=true; sayVi(talk.textContent='Gợi ý nè: bớt một đáp án sai rồi đó!')})},tries===1?1100:1700); return;
       }
       buttons.forEach(x=>x.disabled=true); good.classList.add('good');
-      if(b===good){cheer(good); const lines=tries>1?wrong()[1]:right(), // sai 2 lần rồi mới đúng thì cuối bài gặp lại
-        wow=streak%3===0; later(()=>say(...lines,...wow?[pick(PRAISE)]:[]),650); thenGo(next,(wow?3700:2400)+Math.max(0,lines.length-1)*700); return}
+      if(b===good){cheer(good); const lines=tries>1?wrong()[1]:right(), count=lines.reduce((n,x)=>n+(x.sum?.length??1),0), // sai 2 lần rồi mới đúng thì cuối bài gặp lại
+        wow=streak%3===0; later(()=>say(...lines,...wow?[pick(PRAISE)]:[]),650); thenGo(next,(wow?3700:2400)+Math.max(0,count-1)*700); return}
       streak=0; if(tries<2) misses[key]=(misses[key]??0)+1; b.classList.add('miss'); play('wrong'); act('tilt','think',1600);
       const [text,lines]=wrong(); talk.textContent=text; later(()=>say(ALMOST,...lines),450);
       $('.after').innerHTML='<button class="btn main" id="go">Tớ nhớ rồi</button>'; $('#go').onclick=next;
@@ -412,13 +413,14 @@ function mission(m){
 
   // Nhiệm vụ toán: 10 câu, mỗi câu xong thì một món đồ trong cảnh nhúc nhích
   const keys=[];
-  const askMath=(q,queue,next,move)=>pose({kind:'math',key:q.no,next,good:q.options.indexOf(q.answer),voice:[...read1(q.vi),...q.say],
+  const sum=clips=>clips.length?[{sum:phrases(clips)}]:[], warmUp=list=>list.forEach(q=>warm([...phrases(q.say),...phrases(q.after)]));
+  const askMath=(q,queue,next,move)=>pose({kind:'math',key:q.no,next,good:q.options.indexOf(q.answer),voice:[...read1(q.vi).map(x=>({...x,rate:.97})),...sum(q.say)],
     view:`<div class="m-ask"><p>${q.vi}</p>${hear()}</div>${mathView(q)}`,opts:q.options.map(o=>optView(q,o)),
-    right:()=>{move(); return q.after},
-    wrong:()=>{if(q.retry) move(); else queue.push({...q,retry:true,options:shuffle([q.answer,shuffle(q.options.filter(o=>o!==q.answer))[0]])}); return ['Gần được rồi! '+q.why,q.after]}});
+    right:()=>{move(); return sum(q.after)},
+    wrong:()=>{if(q.retry) move(); else queue.push({...q,retry:true,options:shuffle([q.answer,shuffle(q.options.filter(o=>o!==q.answer))[0]])}); return ['Gần được rồi! '+q.why,sum(q.after)]}});
   function sums(){
     talk.textContent=info.step1+' nào!';
-    const queue=(mix?makeBoss(topic,Math.random,KIDS[who].grade):makeMath(info.math)).map((q,i)=>({...q,no:'câu '+i})); keys.push(...queue.map(q=>q.no));
+    const queue=(mix?makeBoss(topic,Math.random,KIDS[who].grade):makeMath(info.math)).map((q,i)=>({...q,no:'câu '+i})); keys.push(...queue.map(q=>q.no)); warmUp(queue.filter(q=>!q.word));
     const move=()=>{advance(round[done%round.length],done<round.length?1:2); if(done===round.length) later(()=>{talk.textContent=info.step2+' nào!'},1500)};
     const ask=()=>{
       const q=queue.shift(); if(!q) return finish();
