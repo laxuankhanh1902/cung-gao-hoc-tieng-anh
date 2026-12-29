@@ -64,7 +64,7 @@ const sumFile=p=>file(p.text).replace('audio/','audio/toan/'+(p.mid?'m-':''));
 const load=url=>{
   if(!clips.has(url)) clips.set(url,fetch(url).then(r=>{if(!r.ok) throw Error(url); return r.arrayBuffer()})
     .then(b=>new OfflineAudioContext(1,1,HZ).decodeAudioData(b)).then(b=>{ // bỏ khoảng lặng mà mp3 tự thêm ở hai đầu
-      const x=b.getChannelData(0); let i=0, j=x.length; while(i<j&&Math.abs(x[i])<.004) i++; while(j>i&&Math.abs(x[j-1])<.004) j--; return x.slice(i,j)}).catch(e=>{clips.delete(url); throw e}));
+      const x=b.getChannelData(0); let i=0, j=x.length; while(i<j&&Math.abs(x[i])<.002) i++; while(j>i&&Math.abs(x[j-1])<.004) j--; return x.slice(i,j)}).catch(e=>{clips.delete(url); throw e}));
   return clips.get(url);
 };
 export const warm=parts=>parts.forEach(p=>load(sumFile(p)).catch(()=>{}));
