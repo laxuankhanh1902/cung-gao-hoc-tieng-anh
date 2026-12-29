@@ -9,7 +9,7 @@ import * as castle from './scenes-castle.js';
 import {unlock,unlockSfx,play,say,sayVi,hush,preload,setSfx} from './sound.js';
 
 const SCENES={...village,...dino.scenes,...castle.scenes}, LOOKS={...houses,...dino.place,...castle.place};
-const KEY='hoc-tap-v2', OLD='be-gao-v1', app=document.getElementById('app'), fx=document.getElementById('fx'), quit=document.getElementById('quit');
+const KEY='hoc-tap-v2', OLD='be-gao-v1', app=document.getElementById('app'), fx=document.getElementById('fx'), quit=document.getElementById('quit'), pay=document.getElementById('pay');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const $=(s,r=app)=>r.querySelector(s), $$=(s,r=app)=>[...r.querySelectorAll(s)];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -41,7 +41,7 @@ function show(cls,html,keepVoice=false){
   dropTimers(keepVoice); onKey=onSize=null; fx.replaceChildren();
   app.className=cls; app.innerHTML=html;
 }
-addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!quit.open) onKey?.(e)});
+addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!quit.open&&!pay.open) onKey?.(e)});
 addEventListener('resize',()=>onSize?.());
 
 const outfit=()=>({wear:wearOf(state.on),bow:state.on});
@@ -87,7 +87,35 @@ function rain(kind,n){
   }
 }
 
+// ---------- Trò vui ----------
+const move=(el,frames,duration,o={})=>{if(!el||calm.matches) return; if(o.at) el.style.transformOrigin=o.at; el.animate(frames.map(f=>typeof f==='string'?{transform:f}:f),{duration,easing:'ease-in-out',...o})};
+// Thú bày trò lúc rảnh: lộn nhào, đuổi theo đuôi, lăn ra ngủ, nhún nhảy. u là cỡ của một bước nhảy.
+const GAGS=[
+  (el,u,mid)=>move(el,['none',`translateY(${-u}px) rotate(-190deg)`,'rotate(-360deg)'],850,{at:mid}),
+  (el,u,mid)=>move(el,['none','scaleX(-1)','none','scaleX(-1)','none','scaleX(-1)','none'],1300,{at:mid}),
+  (el,u,mid,foot)=>move(el,[{transform:'none'},{transform:'rotate(84deg)',offset:.18},{transform:'rotate(80deg) scale(1.04)',offset:.45},{transform:'rotate(84deg)',offset:.75},{transform:'none'}],2300,{at:foot}),
+  (el,u,mid,foot)=>move(el,['none','scale(1.14,.82)','scale(.92,1.12) rotate(-8deg)','scale(1.14,.82)','scale(.92,1.12) rotate(8deg)','scale(1.14,.82)','none'],1200,{at:foot})
+];
+const gag=el=>{if(!el) return; const g=el.tagName==='g'; pick(GAGS)(el,g?70:16,g?'110px 200px':'50% 60%',g?'110px 315px':'50% 92%')};
+const idle=sel=>{const run=()=>{if(!quit.open&&!$('.walk.go')) gag(pick([...app.querySelectorAll(sel)])); later(run,3000+Math.random()*4000)}; later(run,2500)};
+// Bé phản ứng theo kết quả: đúng thì nhảy cẫng, nhầm thì lắc lư nghĩ, đúng nhiều câu liền thì xoay vòng
+const FEET='160px 445px', REACT={
+  hop:b=>move(b,['none','scale(1.1,.88)','translateY(-52px) scale(.95,1.08)','scale(1.08,.9)','none'],560,{at:FEET,iterations:2}),
+  tilt:b=>move(b,['none','rotate(-7deg)','rotate(6deg)','rotate(-5deg)','none'],1100,{at:FEET}),
+  spin:b=>move(b,['none','translateY(-46px) scaleX(-1)','scaleX(1)','translateY(-46px) scaleX(-1)','none'],1200,{at:FEET})
+};
+const LINES={ // câu nói vui khi mặc đồ
+  rags:'Hihi, đồ này mát lắm nha!',dinosuit:'Grào! Khủng long bạo chúa tới đây!',dino:'Gừ gừ! Khủng long nhí nè!',bathero:'Suỵt! Siêu nhân dơi ra tay!',sharksuit:'Nhoàm nhoàm! Cá mập đói quá!',
+  bearsuit:'Mật ong đâu rồi ta?',beesuit:'Vo ve, vo ve!',tigersuit:'Gầm! Có sợ hổ con không?',penguinsuit:'Lạch bạch, lạch bạch!',frogsuit:'Ộp ộp! Có con ruồi kìa!',snowman:'Lạnh quá, đóng băng rồi!',
+  santa:'Hô hô hô! Ai muốn quà nào?',icequeen:'Đóng băng hết nha!',snow:'Tuyết rơi rồi kìa!',herogirl:'Trái tim dũng cảm, xuất phát!',fairy:'Úm ba la, biến!',mermaid:'Bơi đi tìm ngọc trai thôi!',
+  unicorn:'Kỳ lân bay lên nào!',cupcake:'Đừng ai cắn váy nha!',spider:'Vèo vèo! Bắn tơ nè!',hero:'Nhanh như tia chớp!',ninja:'Hây da!',pirate:'Kho báu ở đâu ta?',robot:'Bíp bíp! Người máy đã sẵn sàng!',
+  astro:'Ba, hai, một, phóng!',knight:'Hiệp sĩ có mặt!',racer:'Brừm brừm!',firefighter:'Có cháy ở đâu, có ngay!'
+};
+
 // Chạm vào mèo ở đâu cũng được, mèo sẽ nhảy lên
+app.addEventListener('click',e=>{ // chạm vào bé cũng vui
+  const b=e.target.closest('.room .be, .pair .be, .stage .be'); if(b){unlockSfx(); play('whee'); REACT[pick(['hop','spin'])](b); burst(b,8)}
+});
 app.addEventListener('click',e=>{
   const c=e.target.closest('.meo, .pair svg'); if(!c) return;
   unlockSfx(); cry(c.querySelector('.cho')?'cun':'mimi'); c.classList.remove('vui'); void c.getBoundingClientRect(); c.classList.add('vui'); burst(c,8);
@@ -158,7 +186,7 @@ function map(hello=false){
     stops=stops.map(l=>Math.min(len,l+74*k)); // đứng cạnh nhà, không che cửa
     at(stops[here]);
   }
-  draw(); onSize=()=>{if(!walking) draw()};
+  draw(); onSize=()=>{if(!walking) draw()}; idle('.step svg+svg');
   land.addEventListener('click',e=>{
     const b=e.target.closest('.spot'); if(!b||walking) return;
     const i=+b.dataset.i, p=PLACES[i], talkEl=$('.talk');
@@ -205,8 +233,8 @@ function garden(p){
 }
 
 // ---------- Nhiệm vụ ----------
-const PRANK={scratch:'cào một phát',slap:'tát cái bốp',butt:'hích mông',tail:'vụt đuôi'};
-let turn=0, deck=[]; // bốc hết 4 trò rồi mới lặp lại
+const PRANK={scratch:'cào một phát',slap:'tát cái bốp',butt:'hích mông',tail:'vụt đuôi',toot:'xì hơi cái bủm',bite:'gặm mất một miếng'};
+let turn=0, deck=[]; // bốc hết các trò rồi mới lặp lại
 function mission(m){
   const {topic,info,round}=m, math=topic.kind==='math', total=round.length*2, misses={}, helped=new Set();
   let done=0, streak=0;
@@ -217,7 +245,7 @@ function mission(m){
   $('#back').onclick=()=>{hush(); quit.showModal()};
   preload([...math?[]:round.flatMap(w=>info.review?[w.en]:[w.en,w.ex]),...PRAISE,YAY,ALMOST]);
   const base=()=>done<round.length?'sad':'happy';
-  const act=(cls,m,ms)=>{mood(m); hop.classList.remove('hop','tilt','spin'); void hop.getBoundingClientRect(); hop.classList.add(cls); later(()=>{mood(base()); hop.classList.remove(cls)},ms)};
+  const act=(cls,m,ms)=>{mood(m); hop.classList.remove('hop','tilt','spin'); void hop.getBoundingClientRect(); hop.classList.add(cls); REACT[cls]($('.stage .be')); later(()=>{mood(base()); hop.classList.remove(cls)},ms)};
   const settle=()=>{dropTimers(); fx.querySelectorAll('.prank,.beg').forEach(x=>x.remove()); hop.classList.remove('hop','tilt','spin'); mood(base())}; // dọn câu trước rồi mới sang câu mới
   const advance=(word,s)=>{
     const t=$(`.thing[data-i="${round.indexOf(word)}"]`); t.classList.remove('s0','s1'); t.classList.add('s'+s);
@@ -227,17 +255,27 @@ function mission(m){
   // Lúc nào cũng nhờ mèo được, nhờ mấy lần cũng được, mỗi lần tốn 1 hộp pate. Bạn nào đang gặp nạn thì chưa giúp được.
   const cats=PETS.filter(c=>c!==info.who), we=cats.length>2?'3 bạn':cats.includes('vang')?cats.map(c=>SELF[c]).join(' và '):'hai bạn Mimi';
   const helpBtn=()=>`<button class="btn help" id="help">${cats.map(c=>catHead(c)).join('')}<span>Nhờ ${we}</span><em>${canIcon}${HELP}</em></button>`;
-  const askCats=key=>{ // trả về false nếu chưa đủ pate
+  // Hỏi lại trước khi trừ pate, vì các bé hay bấm liên tục. Đồng ý rồi mới gọi go().
+  const askCats=(key,go)=>{
     if(state.pate<HELP){
       const c=pick(cats), h=$('#help'); play('nope'); sayVi(talk.textContent=`Pate của ${SELF[c]} đâu?`);
       h.classList.remove('nope'); void h.offsetWidth; h.classList.add('nope');
       fx.querySelectorAll('.beg').forEach(x=>x.remove());
       const r=h.getBoundingClientRect(), d=document.createElement('div'); d.className='beg';
       d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+6}px`; d.innerHTML=`<p>Pate của ${SELF[c]} đâu?</p>${catSvg(c,{mood:'sad',bow:outfit().bow})}`;
-      fx.append(d); setTimeout(()=>d.remove(),2300); return false;
+      fx.append(d); setTimeout(()=>d.remove(),2300); return;
     }
+    const c=cats[turn%cats.length], text=`${SELF[c]} giúp thì tốn ${HELP} hộp pate đó. ${me()} chịu không?`, openedAt=Date.now();
+    $('.pay-pet',pay).innerHTML=catSvg(c,{mood:'think',bow:outfit().bow}); $('p',pay).textContent=text; $('small',pay).textContent=`${me()} đang có ${state.pate} hộp`;
+    $('[data-pay=yes]',pay).innerHTML=`${canIcon} Nhờ ${SELF[c]}`; hush(); cry(c); pay.showModal(); if(small()) sayVi(text);
+    pay.onclick=e=>{
+      const a=e.target.closest('[data-pay]')?.dataset.pay; if(!a||Date.now()-openedAt<700) return; // bấm dồn dập thì chưa tính
+      hush(); pay.close(); if(a==='yes'){spend(key); go()} else{talk.textContent=`Giỏi quá! ${me()} tự làm nè!`; act('hop','yay',1000)}
+    };
+  };
+  const spend=key=>{
     state={...state,pate:state.pate-HELP}; save(); $('.pate').outerHTML=pateChip(); $('.pate').classList.add('bump');
-    helped.add(key); cry(cats[turn%cats.length]); return true;
+    helped.add(key); cry(cats[turn%cats.length]);
   };
   // Mèo nhảy vào quậy đáp án sai: cào, tát, hích mông hoặc vụt đuôi
   const prank=targets=>{
@@ -248,7 +286,7 @@ function mission(m){
       later(()=>{
         const r=b.getBoundingClientRect(), h=Math.min(170,Math.max(104,r.height*1.9)), d=document.createElement('div');
         d.className='prank '+kind; d.style.cssText=`left:${Math.max(4,r.left-h*.16)}px;top:${r.bottom-h+6}px;height:${h}px`;
-        d.innerHTML=kind==='butt'?catBack(who):catSvg(who,{mood:'yay',bow:outfit().bow}); fx.append(d); setTimeout(()=>d.remove(),1700);
+        d.innerHTML=kind==='butt'||kind==='toot'?catBack(who)+(kind==='toot'?'<i class="khoi"></i><i class="khoi"></i><i class="khoi"></i>':''):catSvg(who,{mood:'yay',bow:outfit().bow}); fx.append(d); setTimeout(()=>d.remove(),1700);
         later(()=>{play(kind); b.classList.add('hit','hit-'+kind); burst(b,6)},520);
       },i*900);
       return `${NAME[who]} ${PRANK[kind]}`;
@@ -284,15 +322,14 @@ function mission(m){
 
   // Một câu chọn đáp án, dùng chung cho từ vựng và toán. right() trả về lời đọc khi đúng, wrong() trả về [chữ, lời đọc] khi nhầm.
   function pose({kind,view,opts,good:at,key,voice,right,wrong,next}){
-    settle(); let locked=false; hold(400); current={key,good:at};
+    settle(); let locked=false; hold(400); current={key,good:at}; later(()=>gag($('.pal .meo')),9000);
     task.innerHTML=`<div class="q ${kind}">${view}</div><div class="opts ${kind} n${opts.length}">${opts.map((o,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd>${o}</button>`).join('')}</div><div class="after">${helpBtn()}</div>`;
     if(voice.length){later(()=>say(...voice),400); const h=$('#hear'); if(h) h.onclick=()=>say(...voice)}
     const buttons=$$('.opts button'), good=buttons[at];
     $('#help').addEventListener('click',()=>{
       if(locked||early()) return;
       const bad=()=>buttons.filter(x=>x!==good&&!x.disabled);
-      if(askCats(key)) prank(shuffle(bad()).slice(0,1));
-      if(!bad().length) $('#help').remove(); // chỉ còn đáp án đúng
+      askCats(key,()=>{prank(shuffle(bad()).slice(0,1)); if(!bad().length) $('#help').remove()}); // chỉ còn đáp án đúng thì thôi nhờ
     });
     const answer=b=>{
       if(locked||early()||!b||b.disabled) return; locked=true;
@@ -349,7 +386,7 @@ function mission(m){
       settle();
       const item=queue.shift(); if(!item) return finish();
       const {w,retry}=item, letters=[...w.en.replace(/ /g,'')], tiles=makeTiles(w.en,Math.random,KIDS[who].grade), put=letters.map(()=>null), fixed=new Set();
-      let busy=false, wrong=0; hold(400); current={key:w.en,letters};
+      let busy=false, wrong=0; hold(400); current={key:w.en,letters}; later(()=>gag($('.pal .meo')),12000);
       task.innerHTML=`<div class="q spell"><img src="img/${w.img}" alt=""><div class="word"><b>${w.vi}</b><button class="btn hear" id="hear" aria-label="Nghe từ này">${ICON.sound}</button></div></div>
         <div class="slots ${letters.length>7?'long':''}" aria-label="Ô ghép chữ">${[...w.en].map(c=>c===' '?'<u></u>':`<i ${small()?`data-c="${c}"`:''}></i>`).join('')}</div>
         <div class="tiles">${tiles.map(c=>`<button lang="en">${c}</button>`).join('')}</div><div class="after">${helpBtn()}</div>`;
@@ -357,18 +394,24 @@ function mission(m){
       $('#hear').onclick=()=>say(w.en); later(()=>say(w.en),400);
       const slots=$$('.slots i'), btns=$$('.tiles button');
       const mark=()=>slots.forEach((x,i)=>{x.className=fixed.has(i)?'on dung':put[i]?'on':i===put.indexOf(null)?'now':''}); mark();
-      const back=i=>{if(!put[i]||fixed.has(i)) return; put[i].disabled=false; put[i]=null; slots[i].textContent=''; mark()};
+      const far=(a,b)=>{const p=a.getBoundingClientRect(), q=b.getBoundingClientRect(); return [p.x-q.x+(p.width-q.width)/2,p.y-q.y]};
+      const back=i=>{ // chữ rơi lộn nhào về chỗ cũ
+        const b=put[i]; if(!b||fixed.has(i)) return; const [x,y]=far(slots[i],b);
+        move(b,[`translate(${x}px,${y}px)`,`translate(${x*.6}px,${y-34}px) rotate(160deg)`,'rotate(360deg)','translateY(-9px) rotate(360deg)','rotate(360deg)'],560);
+        b.disabled=false; put[i]=null; slots[i].textContent=''; mark();
+      };
       const lit=()=>$('.tiles .hint');
       $('#help').addEventListener('click',()=>{
         if(busy||early()) return; if(lit()){talk.textContent=`Chữ đang sáng nè ${me()}!`; return}
-        if(!askCats(w.en)) return;
+        askCats(w.en,()=>{
         put.forEach((b,i)=>b&&b.textContent!==letters[i]&&back(i)); // gỡ chữ sai rồi mới chỉ chữ tiếp theo
         const need=letters.filter((_,i)=>!put[i]), next=need[0];
         prank(btns.filter(x=>{if(x.disabled) return false; const k=need.indexOf(x.textContent); if(k<0) return true; need.splice(k,1); return false}).slice(0,1));
         btns.find(x=>!x.disabled&&x.textContent===next)?.classList.add('hint');
+        });
       });
       const win=()=>{
-        advance(w,2); $('.slots').classList.add('full'); later(()=>cheer($('.slots')),200); later(()=>say(w.en,pick(PRAISE)),700); thenGo(ask,3000);
+        advance(w,2); $('.slots').classList.add('full'); slots.forEach((x,i)=>move(x,['none','translateY(-24px) rotate(12deg)','translateY(0) scale(1.12,.86)','none'],480,{delay:i*70})); later(()=>cheer($('.slots')),200); later(()=>say(w.en,pick(PRAISE)),700); thenGo(ask,3000);
       };
       const check=()=>{
         const ok=put.map((b,i)=>b.textContent===letters[i]), n=ok.filter(Boolean).length;
@@ -378,7 +421,7 @@ function mission(m){
         if(wrong===1){
           const text=n?`Đúng ${n} chữ rồi! Nghe lại rồi sửa chữ đỏ nha.`:'Gần được rồi! Nghe lại rồi ghép lại nha.';
           talk.textContent=text; later(()=>say(...read1(text),w.en),500);
-          later(()=>{ok.forEach((good,i)=>good?fixed.add(i):back(i)); busy=false; mark()},1500); return;
+          later(()=>{play('drop'); ok.forEach((good,i)=>good?fixed.add(i):back(i)); busy=false; mark()},1500); return;
         }
         misses[w.en]=(misses[w.en]??0)+1;
         const text=`Nhìn kỹ nè: ${w.en}!${retry?'':' Lát nữa mình ghép lại nha.'}`; talk.textContent=text;
@@ -389,7 +432,8 @@ function mission(m){
       const tap=b=>{
         const i=put.indexOf(null); if(!b||b.disabled||busy||i<0||early()) return;
         const h=lit(); if(h&&b!==h){b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return}
-        h?.classList.remove('hint'); play('pop',i); b.disabled=true; put[i]=b; slots[i].textContent=b.textContent; mark();
+        h?.classList.remove('hint'); play('pop',i); const [x,y]=far(b,slots[i]); b.disabled=true; put[i]=b; slots[i].textContent=b.textContent; mark();
+        move(slots[i],[`translate(${x}px,${y}px) rotate(${Math.random()*60-30}deg)`,'translateY(-10px) scale(1.15)','none'],300);
         if(first){first=false; talk.textContent='Bấm nhầm thì chạm vào ô để gỡ chữ ra nha!'}
         if(!put.includes(null)){busy=true; later(check,350)}
       };
@@ -452,14 +496,18 @@ function home(fresh){
       :`<div class="thingy none">${wearIcon(g.id)}<b>Chưa mở</b></div>`).join('');
     $('.talk').textContent=have.length<list.length?`Còn ${list.length-have.length} món nữa. Làm nhiệm vụ để mở nha!`:'Mở hết ngăn này rồi. Giỏi quá!';
   };
-  draw(); fill();
+  draw(); fill(); idle('.room .meo');
   if(fresh) later(()=>{play('right'); burst($('.view'),18)},250);
   $('#back').onclick=$('#out').onclick=()=>map();
   $('.tabs').onclick=e=>{const b=e.target.closest('[data-d]'); if(b){tab=b.dataset.d; play('flip'); fill(); $('.rail').scrollLeft=0}};
   $('.rail').onclick=e=>{
     const b=e.target.closest('[data-id]'); if(!b) return; const id=b.dataset.id, has=state.on.includes(id);
     state={...state,on:toggle(state.on,id)}; save(); play(has?'flip':'sparkle'); draw();
-    $$('.rail [data-id]').forEach(x=>x.setAttribute('aria-pressed',state.on.includes(x.dataset.id))); if(!has) burst($('.view'),10);
+    $$('.rail [data-id]').forEach(x=>x.setAttribute('aria-pressed',state.on.includes(x.dataset.id))); if(!has){
+      burst($('.view'),10); const g=mine.find(x=>x.id===id);
+      if(g.slot==='pet') $$('.room .meo').forEach(x=>gag(x)); else if(g.slot!=='room') REACT.spin($('.room .be'));
+      if(LINES[id]) sayVi($('.talk').textContent=LINES[id]);
+    }
   };
 }
 

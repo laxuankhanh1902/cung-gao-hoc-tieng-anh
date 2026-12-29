@@ -23,6 +23,10 @@ const effects={
   slap:()=>{tone(240,0,.12,{type:'triangle',vol:.3,to:70}); tone(1500,0,.05,{vol:.12,to:400})},
   butt:()=>{tone(150,0,.16,{vol:.3,to:420}); tone(420,.15,.3,{type:'triangle',vol:.14,to:160})},
   tail:()=>{tone(500,0,.14,{type:'triangle',vol:.12,to:1900}); tone(300,.13,.12,{type:'triangle',vol:.26,to:80})},
+  toot:()=>{tone(130,0,.16,{type:'sawtooth',vol:.12,to:95}); tone(105,.15,.2,{type:'sawtooth',vol:.14,to:150}); tone(140,.34,.3,{type:'sawtooth',vol:.12,to:60})},
+  bite:()=>{[0,.2,.4].forEach(t=>{tone(900,t,.05,{type:'triangle',vol:.2,to:160}); tone(300,t+.05,.05,{type:'triangle',vol:.16,to:90})}); tone(150,.72,.26,{type:'sawtooth',vol:.08,to:85})},
+  whee:()=>tone(420,0,.45,{type:'triangle',vol:.1,to:1500}),
+  drop:()=>tone(900,0,.4,{type:'triangle',vol:.1,to:180}),
   woof:()=>[0,.2].forEach(t=>{tone(430,t,.05,{type:'triangle',vol:.14,to:560}); tone(560,t+.04,.12,{type:'triangle',vol:.2,to:210})}),
   meow:()=>{tone(620,0,.16,{type:'triangle',vol:.1,to:980}); tone(980,.13,.38,{type:'triangle',vol:.12,to:460})},
   sparkle:()=>tune([1568,2093,1760,2349,2637,3136],.07,.4,{vol:.08})

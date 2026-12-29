@@ -443,7 +443,7 @@ function bap({mood='happy',wear,doctor=false}={}){
   </g>`;
 }
 
-export const kid=(who,o)=>(who==='bap'?bap:gao)(o||{});
+export const kid=(who,o)=>`<g class="be">${(who==='bap'?bap:gao)(o||{})}</g>`;
 export const kidSvg=(who,o={},cls='')=>svg(320,460,kid(who,o),cls,who==='bap'?'Bé Bắp':'Bé Gạo');
 
 /* ---------- Đồ bày trong phòng, room.js đặt vào chỗ ---------- */
