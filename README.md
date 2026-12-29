@@ -2,7 +2,8 @@
 
 Game nhỏ cho hai chị em học toán và tiếng Anh. Vào game thì chọn bé Gạo (lớp 3) hoặc bé Bắp (lớp 1). Mỗi bé có tiến độ, pate và tủ đồ riêng.
 
-- **Ba bản đồ:** Làng mình, Đảo khủng long, Vương quốc công chúa.
+- **Ba bản đồ:** Làng mình, Đảo khủng long, Vương quốc công chúa. Hai bé đi theo đường: xong nhà này mới mở nhà kế, phá đảo bản đồ này mới mở bản đồ sau.
+- **Làm sai thì sao:** lần 1 tự làm lại, lần 2 game hỏi có muốn nhờ các bạn thú không (hết pate thì được gợi ý miễn phí), lần 3 mới xem đáp án rồi cuối bài gặp lại câu đó.
 - **Toán:** Gạo học toán lớp 3, Bắp học toán lớp 1, câu nào cũng đọc bằng tiếng Anh.
 - **Tiếng Anh:** hai bé học chung từ vựng Tiếng Anh 3 Global Success. Bài của Bắp chỉ cần nghe và nhìn hình.
 - **Ba bạn thú:** mèo Hạt Tiêu, Mimi mèo và Mimi cún. Mỗi hộp pate nhờ được một lần.

@@ -118,6 +118,8 @@ const topic=kind=>(kid,id,scene,name,unit,missions,list)=>({id,kid,kind,name,uni
 const eng=topic('words'), math=topic('math');
 
 const GAO=[
+  eng('gao','house-gao','home','Đồ đạc trong nhà','Unit 13, 14',[
+    m('cun','Len quấn rồi!','Dọn nhà cùng Mimi cún','Gâu gâu! Mimi rượt cuộn len chạy khắp nhà, giờ len quấn đầy người mà đồ đạc thì lộn tùng phèo. Gạo dọn giúp Mimi nhé!','Tìm đồ bị lộn xộn','Xếp đồ về đúng chỗ','Gâu gâu! Nhà gọn rồi, len cũng gỡ xong. Cảm ơn Gạo nhiều!')],'house'),
   eng('gao','body','clinic','Cơ thể','Unit 4',[
     m('vang','Đau quá, meo!','Khám bệnh cho Hạt Tiêu','Meo! Hạt Tiêu thấy không khỏe. Bác sĩ Gạo khám cho Hạt Tiêu nhé!','Tìm chỗ Hạt Tiêu bị đau','Dán băng cho Hạt Tiêu','Meo! Hạt Tiêu khỏe re rồi nè. Cảm ơn bác sĩ Gạo!')],'body'),
   eng('gao','food','kitchen','Đồ ăn, thức uống','Unit 15',[
@@ -152,8 +154,8 @@ const GAO=[
   math('gao','problems-gao','herobase','Bài toán có lời văn','Toán 3',[
     m('cun','Mimi cần giúp!','Siêu nhân Gạo giải toán','Gâu gâu! Nhiều bạn gửi lời nhờ giúp tới căn cứ lắm. Siêu nhân Gạo đọc rồi giải cùng Mimi nhé!','Giải từng lời nhờ giúp','Nạp năng lượng cho căn cứ','Gâu gâu! Căn cứ sáng đèn rồi. Siêu nhân Gạo số một!','problems','star shield medal gem heart')]),
 
-  eng('gao','house-gao','castle','Phòng của công chúa','Unit 13, 14',[
-    m('mimi','Mimi kẹt tháp!','Phòng mới của công chúa Mimi mèo','Meo! Phòng công chúa trên tháp trống trơn, Mimi buồn quá. Gạo chọn đồ cho phòng nhé!','Chọn đồ cho phòng','Đưa đồ lên bậc thang','Meo! Phòng xinh như trong truyện. Cảm ơn công chúa Gạo!')],'house'),
+  eng('gao','jobs-gao','castle','Nghề nghiệp','Unit 12',[
+    m('mimi','Mimi kẹt tháp!','Tìm người giúp lâu đài','Meo! Lâu đài to đùng mà không có ai làm việc, bụng công chúa Mimi réo ầm ầm rồi. Gạo tìm người giúp Mimi nhé!','Tìm người giúp lâu đài','Mời mọi người lên bậc thang','Meo! Lâu đài đông vui rồi, có cả đầu bếp nữa. Cảm ơn công chúa Gạo!')],'jobs'),
   math('gao','perimeter-gao','rose','Chu vi','Toán 3',[
     m('vang','Vướng gai rồi!','Hàng rào vườn hồng','Meo! Hạt Tiêu vướng vào bụi hồng rồi. Gạo tính chu vi để làm hàng rào quanh vườn nhé!','Tính chu vi khu vườn','Kết hoa lên cổng','Meo! Vườn hồng có hàng rào xinh rồi. Hạt Tiêu hết vướng gai!','perimeter','rose flower rose heart rose')]),
   eng('gao','colours-gao','jewel','Màu sắc','Unit 9',[
@@ -169,6 +171,8 @@ const GAO=[
 ];
 
 const BAP=[
+  eng('bap','house-bap','home','Đồ đạc trong nhà','Unit 13, 14',[
+    m('vang','Cứu Hạt Tiêu!','Siêu nhân gỡ len','Meo! Hạt Tiêu vồ cuộn len, ai dè bị cuộn len vồ lại. Siêu nhân Bắp dọn nhà rồi gỡ len cho Hạt Tiêu nhé!','Tìm đồ bị lộn xộn','Xếp đồ về đúng chỗ','Meo! Hạt Tiêu thoát rồi. Siêu nhân Bắp giỏi quá!')],'house'),
   eng('bap','body-bap','clinic','Cơ thể','Unit 4',[
     m('cun','Mimi đau, gâu!','Bác sĩ Bắp khám cho Mimi cún','Gâu gâu! Mimi chạy nhanh quá nên té. Bác sĩ Bắp khám cho Mimi nhé!','Tìm chỗ Mimi cún bị đau','Dán băng cho Mimi cún','Gâu gâu! Mimi hết đau rồi. Bác sĩ Bắp giỏi quá!')],'body'),
   math('bap','count-bap','kitchen','Đếm đến 10','Toán 1',[
@@ -224,12 +228,12 @@ export const TOPICS=[...GAO,...BAP];
 const at=(id,name)=>({id,name,look:id,topic:Object.fromEntries(Object.keys(KIDS).map(k=>[k,TOPICS.find(t=>t.kid===k&&t.scene===id).id]))});
 export const MAPS=[
   {id:'lang',name:'Làng mình',places:[
-    {id:'home',name:'Nhà mình',look:'home'},
+    at('home','Nhà mình'),
     at('clinic','Bệnh viện'),
     at('kitchen','Nhà bà Ngoại'),
     {id:'garden',name:'Nhà bà Nội',look:'garden',topic:'review'},
-    at('forest','Nhà chú Khánh\ndì Kim'),
     at('toys','Khu vui chơi'),
+    at('forest','Nhà chú Khánh\ndì Kim'),
     at('school','Trường học'),
     at('tea','Nhà bà Dì'),
     at('stage','Sân khấu'),

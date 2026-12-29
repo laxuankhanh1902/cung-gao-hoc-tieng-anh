@@ -1,5 +1,5 @@
 // Luật chơi thuần, không đụng tới màn hình.
-import {MIXUPS,TOPICS} from './words.js';
+import {MIXUPS,TOPICS,MAPS} from './words.js';
 import {WARDROBE,SINGLE} from './wardrobe.js';
 
 // Các cặp hình dễ nhầm, không để chung một câu.
@@ -56,6 +56,15 @@ export function missionsOf(topic){
 export const earnPate=(keys,misses,helped,times=1)=>Math.max(1,Math.round(keys.filter(k=>!misses[k]&&!helped.has(k)).length*times));
 
 export const isDone=(state,id)=>state.done.includes(id);
+
+// Đường đi: xong hết nhiệm vụ ở nhà này thì nhà kế mới mở, xong hết bản đồ này thì bản đồ sau mới mở.
+// Trong bản đồ đã mở, nơi làm xong rồi thì lúc nào cũng vào lại được.
+const ROAD=MAPS.flatMap(m=>m.places.map(p=>({...p,map:m.id})));
+export function route(state,kid){
+  const todo=p=>{const t=TOPICS.find(t=>t.id===p.topic?.[kid]); return t?missionsOf(t).filter(m=>!isDone(state,m.id)).length:0};
+  const at=ROAD.findIndex(todo), end=at<0?ROAD.length:at, last=ROAD.findLastIndex(p=>p.map===ROAD[at]?.map);
+  return {next:ROAD[at]??null,open:new Set(ROAD.filter((p,i)=>i<=end||i<=last&&p.topic!=='review'&&!todo(p)).map(p=>p.id))};
+}
 export const giftsLeft=(state,kid)=>ownedBy(kid).filter(g=>!state.items.includes(g.id));
 // Nhiệm vụ mới luôn có quà. Chơi lại hoặc ôn bài thì cứ 2 lần được một món.
 export const willGift=(state,id)=>!!id&&!isDone(state,id)||state.again%2===1;

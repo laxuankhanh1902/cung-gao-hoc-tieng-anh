@@ -23,7 +23,7 @@ const [,,url,size,kid,shots]=process.argv, [width,height]=size.split('x').map(Nu
       if(q(`.maps [data-m="${id}"]`).getAttribute('aria-pressed')!=='true') q(`.maps [data-m="${id}"]`).click(); await wait(200); fit('bản đồ '+id);
       const spots=qa('.spot').length;
       for(let i=0;i<spots;i++){
-        const name=qa('.spot b')[i].textContent.replace('\n',' '); if(/^Nhà mình/.test(name)) continue;
+        const name=qa('.spot b')[i].textContent.replace('\n',' ');
         let count=1;
         for(let m=0;m<count;m++){
           qa('.spot')[i].click(); await until(()=>q('.mission-btn'),name); count=qa('.mission-btn').length; fit('giao việc '+name);
@@ -34,6 +34,7 @@ const [,,url,size,kid,shots]=process.argv, [width,height]=size.split('x').map(Nu
             if(q('#next')){fit('thẻ '+title); q('#next').click()}
             else if(q('#go')) q('#go').click();
             else if(q('.opts')&&!q('.good')&&now!==last){await wait(450); fit('câu hỏi '+title); if(now.good<0) issues.add('không có đáp án: '+title); const bs=qa('.opts button'); asked++; last=now; (asked===2?bs[(now.good+1)%bs.length]:bs[now.good]).click()}
+            else if(q('.opts')&&!q('.good')&&now.good>=0) qa('.opts button')[now.good].click(); // vừa cố ý sai, chọn lại cho đúng
             else if(q('.tiles')&&!q('.slots.full')&&now!==last){await wait(450); fit('ghép chữ '+title); last=now; asked++; for(const c of now.letters) qa('.tiles button').find(x=>!x.disabled&&x.textContent===c).click()}
             await wait(120);
           }

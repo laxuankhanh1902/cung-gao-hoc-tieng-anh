@@ -1,5 +1,5 @@
 import {KIDS,MAPS,TOPICS,REVIEW,HELP,PRAISE,YAY,ALMOST} from './words.js';
-import {missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,shuffle,learned,pickReview,earnPate,toggle,wearOf,ownedBy} from './core.js';
+import {missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,shuffle,learned,pickReview,earnPate,toggle,wearOf,ownedBy,route} from './core.js';
 import {makeMath,mathView,optView} from './math.js';
 import {kidSvg,wearIcon} from './kids.js';
 import {room} from './room.js';
@@ -53,7 +53,10 @@ const needy=p=>missionsAt(p).find(m=>!isDone(state,m.id))?.info; // nhiệm vụ
 const hero=(o={},cls='')=>kidSvg(who,{wear:wearOf(state.on),...o},cls);
 const PETS=['vang','mimi','cun'], pals=(cats,o,cls=()=>'')=>cats.map((c,i)=>catSvg(c,{...o,bow:outfit().bow},cls(i))).join('');
 const pateChip=()=>`<span class="pate" aria-label="${state.pate} hộp pate">${canIcon}<b>${state.pate}</b></span>`;
+const lower=s=>s[0].toLowerCase()+s.slice(1).replace('\n',' ');
 const ICON={
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="10.500" width="16" height="11" rx="3.500" fill="currentColor"/></svg>',
   sound:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.500q3 3.500 0 7M18.500 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
@@ -148,17 +151,24 @@ function curve(p){
   for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c; d+=`C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c}`}
   return d;
 }
+const goal={}; // nơi cần tới lần trước của mỗi bé, để biết nhà nào vừa mở khóa
 function map(hello=false){
+  const {next,open}=route(state,who), fresh=who in goal&&goal[who]!==next?.id&&!!next; goal[who]=next?.id;
+  const shown=MAPS.find(m=>m.id===state.map), usable=m=>m.places.some(p=>open.has(p.id));
+  const beaten=fresh&&shown&&next.map!==shown.id&&next.id===MAPS.find(m=>m.id===next.map).places[0].id?shown:null; // vừa phá đảo
+  if(next&&(!shown||!usable(shown)||beaten)) state={...state,map:next.map};
+  const locked=(x,isMap)=>`${x} chưa mở đâu! ${me()} ${isMap?`phá đảo ${MAPS.find(m=>m.id===next.map).name}`:`làm xong ở ${lower(next.name)}`} trước nha.`;
   const M=MAPS.find(m=>m.id===state.map)??MAPS[0], PLACES=M.places, L=LAND[M.id], spots=PLACES.length>6?TEN:SIX;
   let here=Math.max(0,PLACES.findIndex(p=>p.id===state.place)), walking=false;
   const count=m=>{const x=m.places.flatMap(missionsAt); return [x.filter(q=>isDone(state,q.id)).length,x.length]};
-  const [ok,n]=count(M), left=n-ok, calls=PLACES.filter(needy).slice(0,3); // không để quá nhiều bong bóng kêu cứu
-  const talk=left===0?`${me()} làm xong hết ở đây rồi! Mình qua bản đồ khác nha.`:ok===0?`Nghe kìa! Các bạn đang cần ${me()} giúp đó.`:`Ở đây còn ${left} nhiệm vụ nữa thôi! Mình đi đâu tiếp?`;
+  const [ok,n]=count(M), left=n-ok, goalHere=PLACES.find(p=>p.id===next?.id);
+  const talk=!next?`${me()} phá đảo hết rồi! Thích chỗ nào thì mình chơi lại nha.`:left===0?`${me()} làm xong hết ở đây rồi! Mình qua bản đồ khác nha.`:goalHere?beaten?`Phá đảo ${beaten.name} rồi! ${M.name} mở khóa nè!`:fresh?`Mở khóa ${lower(goalHere.name)} rồi! Mình đi tiếp nào!`:`Mình đi tới ${lower(goalHere.name)} nha!`:`Ở đây còn ${left} nhiệm vụ nữa thôi!`;
   show('map',`<header><button class="round face-btn" id="swap" aria-label="Đổi bạn chơi">${hero()}</button><h2>${me()}</h2>${pateChip()}<button class="round" id="closet" aria-label="Tủ đồ">${ICON.closet}</button>${muteBtn()}</header>
-    <nav class="maps">${MAPS.map(m=>{const [a,b]=count(m); return `<button data-m="${m.id}" aria-pressed="${m===M}"><b>${m.name}</b><small>${a}/${b}</small></button>`}).join('')}</nav>
+    <nav class="maps">${MAPS.map(m=>{const [a,b]=count(m); return usable(m)?`<button data-m="${m.id}" aria-pressed="${m===M}"><b>${m.name}</b>${a===b?`<small class="full">${ICON.check} Phá đảo</small>`:`<small>Xong ${a}/${b}</small>`}</button>`:`<button class="shut" data-m="${m.id}" aria-disabled="true" aria-pressed="false"><b>${m.name}</b><small>${ICON.lock}</small></button>`}).join('')}</nav>
     <p class="talk" aria-live="polite">${talk}</p><div class="land"></div>`,hello);
   $('#swap').onclick=start; $('#closet').onclick=()=>{play('pop'); home()};
-  $('.maps').onclick=e=>{const b=e.target.closest('[data-m]'); if(b&&b.dataset.m!==M.id&&!walking){state={...state,map:b.dataset.m}; save(); play('flip'); map()}};
+  $('.maps').onclick=e=>{const b=e.target.closest('[data-m]'); if(b?.classList.contains('shut')) return refuse(MAPS.find(m=>m.id===b.dataset.m).name,true); if(b&&b.dataset.m!==M.id&&!walking){state={...state,map:b.dataset.m}; save(); play('flip'); map()}};
+  const refuse=(name,isMap)=>{sayVi($('.talk').textContent=locked(name.replace('\n',' '),isMap)); play('nope'); const s=$('.spot.next'); if(s){s.classList.remove('goi'); void s.offsetWidth; s.classList.add('goi')}};
   const land=$('.land');
   let pts=[], road, stops=[];
   const at=l=>{const q=road.getPointAtLength(l), w=$('.walk',land); w.style.transform=`translate(${q.x}px,${q.y}px)`};
@@ -171,11 +181,12 @@ function map(hello=false){
       ${[[.1,.75,.4],[.85,.55,.42],[.2,.35,.36],[.8,.1,.4],[.5,1,.36]].map(([x,y,r],i)=>`<ellipse cx="${x*W}" cy="${y*H}" rx="${r*W}" ry="${r*H*.42}" fill="${i%2?L.a:L.b}"/>`).join('')}
       <path d="${curve(pts)}" fill="none" stroke="${L.edge}" stroke-width="${26*k}" stroke-linecap="round" transform="translate(0 ${3*k})"/>
       <path class="road" d="${curve(pts)}" fill="none" stroke="${L.road}" stroke-width="${22*k}" stroke-linecap="round"/>
+      <path class="passed" d="${curve(pts)}" fill="none" stroke="#ffd45c" stroke-width="${22*k}" stroke-linecap="round" stroke-dasharray="0 99999"/>
       <path d="${curve(pts)}" fill="none" stroke="${L.dash}" stroke-width="${3*k}" stroke-linecap="round" stroke-dasharray="${2*k} ${11*k}"/>
       ${deco.map(([x,y])=>L.deco(x*W/100,y*H/100,.75*k)).join('')}</svg>
-      ${PLACES.map((p,i)=>{const ms=missionsAt(p), n=ms.filter(m=>isDone(state,m.id)).length, soon=!ms.length&&p.id!=='home'&&p.topic!=='review', sos=calls.includes(p)&&needy(p), t=topicOf(p);
-        return `<button class="spot ${soon?'soon':''}" data-i="${i}" style="left:${pts[i][0]}px;top:${pts[i][1]}px;--k:${k}${sos?`;z-index:${20-i}`:''}" ${soon?'aria-disabled="true"':''}>
-          ${svg(100,84,LOOKS[p.look])}${sos?`<span class="sos ${pts[i][0]>W*.7?'left':pts[i][0]<W*.3?'right':''}">${catHead(sos.who,'sad')}<span>${sos.sos}</span></span>`:''}<b>${p.name}</b>${soon?'<em>Sắp mở</em>':ms.length?`<em class="hearts" aria-label="Xong ${n} trên ${ms.length} nhiệm vụ"><i class="tag ${t.kind}">${t.kind==='math'?'123':'ABC'}</i>${ms.map((_,j)=>`<i class="${j<n?'on':''}">${HEART.replace('FILL','currentColor')}</i>`).join('')}</em>`:''}</button>`}).join('')}
+      ${PLACES.map((p,i)=>{const ms=missionsAt(p), n=ms.filter(m=>isDone(state,m.id)).length, soon=!open.has(p.id), sos=p===goalHere&&needy(p);
+        return `<button class="spot ${soon?'soon':sos?'next':ms.length?'beaten':''}" data-i="${i}" style="left:${pts[i][0]}px;top:${pts[i][1]}px;--k:${k}${sos?`;z-index:${20-i}`:''}" ${soon?'aria-disabled="true"':''}>
+          ${svg(100,84,LOOKS[p.look])}${sos?`<span class="sos ${pts[i][0]>W*.7?'left':pts[i][0]<W*.3?'right':''}">${catHead(sos.who,'sad')}<span>${sos.sos}</span></span>`:''}<b>${p.name}</b>${soon?`<em class="lock" aria-label="Chưa mở">${ICON.lock}</em>`:ms.length&&n===ms.length?`<em class="won-it"><i>${ICON.check}</i>Xong</em>`:ms.length?`<em class="play">Vào chơi!${ms.length>1?` ${n+1}/${ms.length}`:''}</em>`:`<em class="play free">${canIcon} Kiếm pate</em>`}</button>`}).join('')}
       <div class="walk" style="--k:${k}"><div class="step">${hero()}${pals(PETS)}</div></div>`;
     road=$('.road',land);
     const len=road.getTotalLength(); let from=0;
@@ -184,16 +195,18 @@ function map(hello=false){
       for(let l=from;l<=len;l+=3){const q=road.getPointAtLength(l),d=(q.x-x)**2+(q.y-y)**2; if(d<bd){bd=d;best=l} else if(bd<16&&d>400) break}
       return from=best});
     stops=stops.map(l=>Math.min(len,l+74*k)); // đứng cạnh nhà, không che cửa
+    const to=goalHere?stops[PLACES.indexOf(goalHere)]:len; if(goalHere!==PLACES[0]) $('.passed',land).setAttribute('stroke-dasharray',`${to} 99999`); // đoạn đường đã đi tô vàng
     at(stops[here]);
   }
   draw(); onSize=()=>{if(!walking) draw()}; idle('.step svg+svg');
+  if(fresh&&goalHere) later(()=>{const s=$('.spot.next'); if(!s) return; play(beaten?'win':'sparkle'); if(beaten) rain('confetti',70); burst(s,18); s.classList.add('goi'); sayVi(talk)},500);
   land.addEventListener('click',e=>{
     const b=e.target.closest('.spot'); if(!b||walking) return;
     const i=+b.dataset.i, p=PLACES[i], talkEl=$('.talk');
-    if(b.classList.contains('soon')){talkEl.textContent=`${p.name} sắp mở rồi. Mình đi chỗ khác trước nha!`; play('wrong'); return}
-    const go=()=>{state={...state,place:p.id}; save(); p.id==='home'?home():brief(p)};
+    if(b.classList.contains('soon')) return refuse(p.name);
+    const go=()=>{state={...state,place:p.id}; save(); brief(p)};
     if(i===here||calm.matches) return go();
-    walking=true; talkEl.textContent=`Mình đi tới ${p.name[0].toLowerCase()+p.name.slice(1).replace('\n',' ')} nào!`;
+    walking=true; talkEl.textContent=`Mình đi tới ${lower(p.name)} nào!`;
     const w=$('.walk',land), a=stops[here], z=stops[i], ms=Math.min(2600,Math.max(700,Math.abs(z-a)*4)), t0=performance.now();
     w.classList.add('go'); w.classList.toggle('back',pts[i][0]<pts[here][0]);
     let lastStep=0;
@@ -214,8 +227,8 @@ function brief(p){
   const ms=missionsAt(p), topic=topicOf(p), sos=needy(p), math=topic.kind==='math', ask=sos?.ask??`Ở đây mình làm xong hết rồi. ${me()} muốn chơi lại cho vui không?`;
   show('brief',`<header><button class="round" id="back" aria-label="Ra bản đồ">${ICON.close}</button><h2>${p.name}</h2>${muteBtn()}</header>
     <div class="ask">${pals([sos?.who??ms[0].info.who],{mood:sos?'sad':'happy'},()=>'bob')}<p class="bubble">${ask}</p></div>
-    <div class="list">${ms.map((m,i)=>{const done=isDone(state,m.id);
-      return `<button class="mission-btn ${done?'done':''}" data-r="${i}"><b>${m.info.title}</b><small>${math?'10 câu toán':m.round.length+' từ'} · ${topic.unit}</small><span>${done?'Chơi cho vui':giftsLeft(state,who).length?`${ICON.gift} Có quà`:'Bắt đầu'}</span></button>`}).join('')}</div>`);
+    <div class="list">${ms.map((m,i)=>{const done=isDone(state,m.id), wait=!done&&m.info!==sos;
+      return `<button class="mission-btn ${done?'done':''}" data-r="${i}" ${wait?'disabled':''}><b>${m.info.title}</b><small>${math?'10 câu toán':m.round.length+' từ'} · ${topic.unit}</small><span>${wait?ICON.lock:done?'Chơi cho vui':giftsLeft(state,who).length?`${ICON.gift} Có quà`:'Bắt đầu'}</span></button>`}).join('')}</div>`);
   $('#back').onclick=()=>map(); if(sos) cry(sos.who); if(small()) later(()=>sayVi(ask),700);
   $('.list').onclick=e=>{const b=e.target.closest('[data-r]'); if(b){play('pop'); mission(ms[+b.dataset.r])}};
 }
@@ -256,7 +269,7 @@ function mission(m){
   const cats=PETS.filter(c=>c!==info.who), we=cats.length>2?'3 bạn':cats.includes('vang')?cats.map(c=>SELF[c]).join(' và '):'hai bạn Mimi';
   const helpBtn=()=>`<button class="btn help" id="help">${cats.map(c=>catHead(c)).join('')}<span>Nhờ ${we}</span><em>${canIcon}${HELP}</em></button>`;
   // Hỏi lại trước khi trừ pate, vì các bé hay bấm liên tục. Đồng ý rồi mới gọi go().
-  const askCats=(key,go)=>{
+  const askCats=(key,go,stuck)=>{
     if(state.pate<HELP){
       const c=pick(cats), h=$('#help'); play('nope'); sayVi(talk.textContent=`Pate của ${SELF[c]} đâu?`);
       h.classList.remove('nope'); void h.offsetWidth; h.classList.add('nope');
@@ -265,7 +278,7 @@ function mission(m){
       d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+6}px`; d.innerHTML=`<p>Pate của ${SELF[c]} đâu?</p>${catSvg(c,{mood:'sad',bow:outfit().bow})}`;
       fx.append(d); setTimeout(()=>d.remove(),2300); return;
     }
-    const c=cats[turn%cats.length], text=`${SELF[c]} giúp thì tốn ${HELP} hộp pate đó. ${me()} chịu không?`, openedAt=Date.now();
+    const c=cats[turn%cats.length], text=stuck?`Câu này khó ha! ${me()} có muốn nhờ ${SELF[c]} giúp không? Tốn ${HELP} hộp pate đó.`:`${SELF[c]} giúp thì tốn ${HELP} hộp pate đó. ${me()} chịu không?`, openedAt=Date.now();
     $('.pay-pet',pay).innerHTML=catSvg(c,{mood:'think',bow:outfit().bow}); $('p',pay).textContent=text; $('small',pay).textContent=`${me()} đang có ${state.pate} hộp`;
     $('[data-pay=yes]',pay).innerHTML=`${canIcon} Nhờ ${SELF[c]}`; hush(); cry(c); pay.showModal(); if(small()) sayVi(text);
     pay.onclick=e=>{
@@ -273,6 +286,8 @@ function mission(m){
       hush(); pay.close(); if(a==='yes'){spend(key); go()} else{talk.textContent=`Giỏi quá! ${me()} tự làm nè!`; act('hop','yay',1000)}
     };
   };
+  // Sai 2 lần thì hỏi có muốn nhờ không. Hết pate thì gợi ý miễn phí.
+  const offer=(key,go,free)=>state.pate<HELP?free():askCats(key,go,true);
   const spend=key=>{
     state={...state,pate:state.pate-HELP}; save(); $('.pate').outerHTML=pateChip(); $('.pate').classList.add('bump');
     helped.add(key); cry(cats[turn%cats.length]);
@@ -320,22 +335,26 @@ function mission(m){
     later(()=>say(w.en),350);
   }
 
-  // Một câu chọn đáp án, dùng chung cho từ vựng và toán. right() trả về lời đọc khi đúng, wrong() trả về [chữ, lời đọc] khi nhầm.
+  // Một câu chọn đáp án, dùng chung cho từ vựng và toán. Sai lần 1 thì tự chọn lại, lần 2 thì hỏi có nhờ giúp không, lần 3 mới xem đáp án. right() trả về lời đọc khi đúng, wrong() trả về [chữ, lời đọc] khi nhầm.
   function pose({kind,view,opts,good:at,key,voice,right,wrong,next}){
-    settle(); let locked=false; hold(400); current={key,good:at}; later(()=>gag($('.pal .meo')),9000);
+    settle(); let locked=false, tries=0; hold(400); current={key,good:at}; later(()=>gag($('.pal .meo')),9000);
     task.innerHTML=`<div class="q ${kind}">${view}</div><div class="opts ${kind} n${opts.length}">${opts.map((o,i)=>`<button data-i="${i}"><kbd>${i+1}</kbd>${o}</button>`).join('')}</div><div class="after">${helpBtn()}</div>`;
     if(voice.length){later(()=>say(...voice),400); const h=$('#hear'); if(h) h.onclick=()=>say(...voice)}
     const buttons=$$('.opts button'), good=buttons[at];
-    $('#help').addEventListener('click',()=>{
-      if(locked||early()) return;
-      const bad=()=>buttons.filter(x=>x!==good&&!x.disabled);
-      askCats(key,()=>{prank(shuffle(bad()).slice(0,1)); if(!bad().length) $('#help').remove()}); // chỉ còn đáp án đúng thì thôi nhờ
-    });
+    const bad=()=>buttons.filter(x=>x!==good&&!x.disabled);
+    const aid=()=>{prank(shuffle(bad()).slice(0,1)); if(!bad().length) $('#help').remove()}; // chỉ còn đáp án đúng thì thôi nhờ
+    $('#help').addEventListener('click',()=>{if(!locked&&!early()) askCats(key,aid)});
     const answer=b=>{
       if(locked||early()||!b||b.disabled) return; locked=true;
+      if(b!==good&&++tries<3&&bad().length>1){
+        streak=0; if(tries===1) misses[key]=(misses[key]??0)+1; b.classList.add('miss'); play('wrong'); act('tilt','think',1300);
+        const text=tries===1?'Chưa đúng rồi. Nghĩ kỹ rồi chọn lại nha!':'Vẫn chưa đúng rồi!'; talk.textContent=text; later(()=>say(ALMOST,...read1(text),...tries===1&&kind!=='math'?voice:[]),400);
+        thenGo(()=>{b.classList.remove('miss'); locked=false; if(tries===2) offer(key,aid,()=>{shuffle(bad())[0].disabled=true; sayVi(talk.textContent='Gợi ý nè: bớt một đáp án sai rồi đó!')})},tries===1?1100:1700); return;
+      }
       buttons.forEach(x=>x.disabled=true); good.classList.add('good');
-      if(b===good){cheer(good); const lines=right(), wow=streak%3===0; later(()=>say(...lines,...wow?[pick(PRAISE)]:[]),650); thenGo(next,(wow?2900:1900)+Math.max(0,lines.length-1)*500); return}
-      streak=0; misses[key]=(misses[key]??0)+1; b.classList.add('miss'); play('wrong'); act('tilt','think',1600);
+      if(b===good){cheer(good); const lines=tries>1?wrong()[1]:right(), // sai 2 lần rồi mới đúng thì cuối bài gặp lại
+        wow=streak%3===0; later(()=>say(...lines,...wow?[pick(PRAISE)]:[]),650); thenGo(next,(wow?3700:2400)+Math.max(0,lines.length-1)*700); return}
+      streak=0; if(tries<2) misses[key]=(misses[key]??0)+1; b.classList.add('miss'); play('wrong'); act('tilt','think',1600);
       const [text,lines]=wrong(); talk.textContent=text; later(()=>say(ALMOST,...lines),450);
       $('.after').innerHTML='<button class="btn main" id="go">Tớ nhớ rồi</button>'; $('#go').onclick=next;
     };
@@ -378,7 +397,7 @@ function mission(m){
   }
 
   // Bước 3: ghép chữ. Bấm chữ nào là chữ đó vào ô, đủ chữ mới chấm, nên bấm bừa không qua được.
-  // Sai lần 1 thì giữ chữ đúng và sửa chữ sai. Sai lần 2 thì xem đáp án, mất pate của từ đó, cuối bài ghép lại một lần.
+  // Sai thì giữ chữ đúng và sửa chữ sai. Lần 2 thì mất pate của từ đó và hỏi có nhờ giúp không, lần 3 thì xem đáp án, cuối bài ghép lại một lần.
   function spell(){
     talk.textContent=info.step2+' nào!'; streak=0;
     const queue=shuffle(round).map(w=>({w,retry:false})); let first=true;
@@ -388,7 +407,7 @@ function mission(m){
       const {w,retry}=item, letters=[...w.en.replace(/ /g,'')], tiles=makeTiles(w.en,Math.random,KIDS[who].grade), put=letters.map(()=>null), fixed=new Set();
       let busy=false, wrong=0; hold(400); current={key:w.en,letters}; later(()=>gag($('.pal .meo')),12000);
       task.innerHTML=`<div class="q spell"><img src="img/${w.img}" alt=""><div class="word"><b>${w.vi}</b><button class="btn hear" id="hear" aria-label="Nghe từ này">${ICON.sound}</button></div></div>
-        <div class="slots ${letters.length>7?'long':''}" aria-label="Ô ghép chữ">${[...w.en].map(c=>c===' '?'<u></u>':`<i ${small()?`data-c="${c}"`:''}></i>`).join('')}</div>
+        <div class="slots ${letters.length>7?'long':''}" aria-label="Ô ghép chữ">${[...w.en].map(c=>c===' '?'<u></u>':'<i></i>').join('')}</div>
         <div class="tiles">${tiles.map(c=>`<button lang="en">${c}</button>`).join('')}</div><div class="after">${helpBtn()}</div>`;
       if(retry) talk.textContent='Ghép lại từ này nha!';
       $('#hear').onclick=()=>say(w.en); later(()=>say(w.en),400);
@@ -401,29 +420,32 @@ function mission(m){
         b.disabled=false; put[i]=null; slots[i].textContent=''; mark();
       };
       const lit=()=>$('.tiles .hint');
-      $('#help').addEventListener('click',()=>{
-        if(busy||early()) return; if(lit()){talk.textContent=`Chữ đang sáng nè ${me()}!`; return}
-        askCats(w.en,()=>{
+      const aid=()=>{
         put.forEach((b,i)=>b&&b.textContent!==letters[i]&&back(i)); // gỡ chữ sai rồi mới chỉ chữ tiếp theo
         const need=letters.filter((_,i)=>!put[i]), next=need[0];
         prank(btns.filter(x=>{if(x.disabled) return false; const k=need.indexOf(x.textContent); if(k<0) return true; need.splice(k,1); return false}).slice(0,1));
         btns.find(x=>!x.disabled&&x.textContent===next)?.classList.add('hint');
-        });
+      };
+      $('#help').addEventListener('click',()=>{
+        if(busy||early()) return; if(lit()){talk.textContent=`Chữ đang sáng nè ${me()}!`; return}
+        askCats(w.en,aid);
       });
       const win=()=>{
-        advance(w,2); $('.slots').classList.add('full'); slots.forEach((x,i)=>move(x,['none','translateY(-24px) rotate(12deg)','translateY(0) scale(1.12,.86)','none'],480,{delay:i*70})); later(()=>cheer($('.slots')),200); later(()=>say(w.en,pick(PRAISE)),700); thenGo(ask,3000);
+        advance(w,2); $('.slots').classList.add('full'); slots.forEach((x,i)=>move(x,['none','translateY(-24px) rotate(12deg)','translateY(0) scale(1.12,.86)','none'],480,{delay:i*70})); later(()=>cheer($('.slots')),200); later(()=>say(w.en,pick(PRAISE)),700); thenGo(ask,3700);
       };
       const check=()=>{
         const ok=put.map((b,i)=>b.textContent===letters[i]), n=ok.filter(Boolean).length;
         if(n===ok.length) return win();
         wrong++; streak=0; play('wrong'); act('tilt','think',1600);
         slots.forEach((x,i)=>x.classList.add(ok[i]?'dung':'sai'));
-        if(wrong===1){
+        if(wrong===2) misses[w.en]=(misses[w.en]??0)+1;
+        if(wrong<3){
           const text=n?`Đúng ${n} chữ rồi! Nghe lại rồi sửa chữ đỏ nha.`:'Gần được rồi! Nghe lại rồi ghép lại nha.';
           talk.textContent=text; later(()=>say(...read1(text),w.en),500);
-          later(()=>{play('drop'); ok.forEach((good,i)=>good?fixed.add(i):back(i)); busy=false; mark()},1500); return;
+          later(()=>{play('drop'); ok.forEach((good,i)=>good?fixed.add(i):back(i)); busy=false; mark()},1500);
+          if(wrong===2) thenGo(()=>offer(w.en,aid,()=>{slots.forEach((x,i)=>x.dataset.c=letters[i]); sayVi(talk.textContent='Gợi ý nè: nhìn chữ mờ rồi ghép theo nha!')}),2600);
+          return;
         }
-        misses[w.en]=(misses[w.en]??0)+1;
         const text=`Nhìn kỹ nè: ${w.en}!${retry?'':' Lát nữa mình ghép lại nha.'}`; talk.textContent=text;
         later(()=>{slots.forEach((x,i)=>{x.textContent=letters[i]; x.className='on dung'}); say(ALMOST,w.en,w.en)},900);
         btns.forEach(x=>x.disabled=true);

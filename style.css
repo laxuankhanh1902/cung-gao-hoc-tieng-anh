@@ -51,9 +51,13 @@ header h2{flex:1}
 .spot em{font-style:normal;font-size:13px;margin-top:2px;color:var(--mute)}
 .spot:not(.soon):hover{transform:translate(-50%,-82%)}
 .spot.soon svg{opacity:.62;filter:saturate(.7)}
+.spot.next>svg{animation:pulse .7s infinite alternate ease-in-out}.spot.goi>svg{animation:shake .4s 3}.lock svg{width:20px;display:block}.lock,.maps .shut{color:var(--mute)}.maps .shut{opacity:.8}.maps .shut svg{width:17px;display:inline-block;vertical-align:-3px}
+.spot em.won-it,.spot em.play{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:800;color:#fff;background:#2f8f46;border-radius:14px;padding:2px 11px 1px 4px;line-height:22px;white-space:nowrap}
+.won-it i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#2f8f46}.spot .won-it i svg{width:15px}
+.spot em.play{background:var(--rose);padding:2px 12px 1px;animation:pulse .7s infinite alternate ease-in-out}.spot em.play.free{background:#fff;color:var(--rose-d);animation:none;padding-left:6px}.spot .play .can{width:22px}
+.spot.beaten::before{content:"";position:absolute;z-index:1;top:0;right:calc(4px*var(--k));width:calc(30px*var(--k));height:calc(30px*var(--k));border-radius:50%;border:3px solid #fff;background:#2f8f46 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l5 5L19.500 7' fill='none' stroke='%23fff' stroke-width='4.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/72% no-repeat;animation:hien .45s backwards cubic-bezier(.3,1.4,.5,1)}
+.maps .full{color:#1f7a36;font-weight:800}.maps [aria-pressed=true] .full{color:#fff}.maps .full svg{width:14px;display:inline-block;vertical-align:-2px}
 .spot.soon b{background:var(--soft);color:var(--mute)}
-.hearts{display:flex;gap:2px;color:var(--off)}
-.hearts svg{width:18px;display:block}.hearts .on{color:#e8265a}
 .walk{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
 .step{display:flex;align-items:flex-end;transform:translate(-50%,-92%);width:max-content;filter:drop-shadow(0 3px 0 #0001)}
 .step svg{height:calc(68px*var(--k));width:auto}.step svg+svg{height:calc(40px*var(--k));margin-left:-4px}
@@ -115,6 +119,7 @@ header h2{flex:1}
 .opts img{height:clamp(56px,11vh,92px)}
 .opts button:disabled{opacity:.5}
 .opts .good:disabled{opacity:1;background:#fff2b8;box-shadow:0 0 0 5px var(--gold);animation:pulse .6s 2 alternate}
+.opts .miss{animation:shake .4s;background:#ffe0e0;color:#c2263f}
 .opts .miss:disabled{opacity:.6;animation:shake .4s}
 kbd{display:none;position:absolute;left:10px;top:8px;font:700 14px Baloo,sans-serif;width:24px;height:24px;border-radius:12px;background:var(--tint);place-items:center}
 .after{min-height:56px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
@@ -131,6 +136,7 @@ kbd{display:none;position:absolute;left:10px;top:8px;font:700 14px Baloo,sans-se
 .tiles .hint{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #d79d12;animation:pulse .5s infinite alternate}
 
 .kitchen,.forest,.garden{overflow:hidden}
+.mess{transform:rotate(var(--turn));transition:transform .7s}.s2 .mess{transform:none}.yarn{transition:opacity .6s,transform .8s}.saved .yarn{opacity:0;transform:translate(160px,60px) rotate(200deg)}
 .forest .down{transition:transform 1.300s .3s ease-in-out}.forest.saved .down{transform:translate(56px,94px)}
 .stage{position:relative}
 .pate{display:flex;align-items:center;gap:4px;height:40px;padding:0 12px 0 9px;border-radius:20px;background:#fff;flex:none;font-size:20px}
@@ -140,7 +146,6 @@ kbd{display:none;position:absolute;left:10px;top:8px;font:700 14px Baloo,sans-se
 .opts .out:disabled,.tiles .out:disabled{opacity:.15}
 .sos{position:absolute;bottom:calc(100% - 10px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:2px;background:#fff;border-radius:18px;padding:2px 10px 2px 3px;white-space:nowrap;font-size:14px;color:var(--rose-d);box-shadow:0 2px 0 var(--line);animation:bob 1s infinite alternate ease-in-out;z-index:1}
 .spot .sos svg{width:32px;overflow:hidden}.sos.left{left:auto;right:-4px;translate:none}.sos.right{left:-4px;translate:none}
-.spot .hearts{color:var(--off)}
 .spot:has(.sos){z-index:3}
 .won{display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px;font-weight:700;color:var(--rose-d)}
 

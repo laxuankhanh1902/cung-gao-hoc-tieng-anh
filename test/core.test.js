@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {TOPICS,VOICE} from '../js/words.js';
+import {TOPICS,MAPS,VOICE} from '../js/words.js';
 import {WARDROBE} from '../js/wardrobe.js';
-import {splitRounds,missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,AVOID,earnPate,pickReview,learned,toggle,wearOf} from '../js/core.js';
+import {splitRounds,missionsOf,makeQuiz,retryQuestion,makeTiles,giftsLeft,pickGift,finishRound,normalize,isDone,AVOID,earnPate,pickReview,learned,toggle,wearOf,route} from '../js/core.js';
 
 const seeded=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const fake=n=>Array.from({length:n},(_,i)=>({en:'w'+i}));
@@ -115,4 +115,18 @@ test('giọng đọc: câu nào cũng có file thu sẵn, không câu nào trùn
   const file=x=>x.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')+'.mp3';
   assert.equal(new Set(VOICE.map(file)).size,VOICE.length);
   const missing=VOICE.filter(x=>!existsSync(new URL('../audio/'+file(x),import.meta.url))); assert.deepEqual(missing,[]);
+});
+
+test('đường đi: xong nhà này mới mở nhà kế, đi hết được cả ba bản đồ',()=>{
+  const places=MAPS.flatMap(m=>m.places);
+  for(const k of ['gao','bap']){
+    let st=kid(k), seen=[]; assert.deepEqual([...route(st,k).open],['home']); assert.equal(route(st,k).next.id,'home');
+    for(let r=route(st,k);r.next;r=route(st,k)){
+      const i=places.findIndex(p=>p.id===r.next.id); assert.deepEqual([...r.open],places.slice(0,i+1).map(p=>p.id)); seen.push(r.next.id);
+      const ms=missionsOf(TOPICS.find(t=>t.id===r.next.topic[k])).filter(x=>!isDone(st,x.id)); assert.ok(ms.length);
+      for(const x of ms){assert.equal(route(st,k).next.id,r.next.id); st=finishRound(st,x,{},null,1)}
+    }
+    assert.equal(seen.length,21); assert.equal(route(st,k).open.size,places.length);
+  }
+  const old={...kid('gao'),done:['body-0','hobbies-gao-0']}, r=route(old,'gao'); assert.equal(r.next.id,'home'); assert.deepEqual([...r.open],['home','clinic','stage']); assert.ok(!route({...old,done:['family-gao-0']},'gao').open.has('unicorn')); // dữ liệu cũ vẫn vào lại được chỗ đã xong
 });

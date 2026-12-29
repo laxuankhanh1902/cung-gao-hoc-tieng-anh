@@ -70,7 +70,22 @@ const flower=(x,y,s,c='#ff9dbd')=>`<g transform="translate(${x} ${y}) scale(${s}
 const SPOT={ear:[54,84,1],eye:[79,146,.8],nose:[110,162,.6],mouth:[110,188,.6],hand:[178,200,1]};
 const item=(i,inner,x1,y1,x2=x1,y2=y1)=>`<g class="thing s0" data-i="${i}" style="--x1:${x1}px;--y1:${y1}px;--x2:${x2}px;--y2:${y2}px">${inner}</g>`;
 
+// Chỗ đúng của từng món trong nhà: [x lúc lộn xộn, y, x đúng chỗ, y, cỡ, độ nghiêng lúc lộn xộn]
+const ROOM={window:[30,170,98,54,46,24],door:[122,44,30,111,72,-32],bed:[56,44,90,150,62,160],desk:[84,168,143,142,44,-24],chair:[224,32,136,176,34,150]};
+const yarn=`<g fill="none" stroke="#ff5f8f" stroke-width="7" stroke-linecap="round"><path d="M40 128q60 34 142 4M36 160q70 40 148-8M54 236q50 34 112 4M56 262q54 30 110-6M58 214q46 60 106 66"/><path d="M160 268q60 30 40 44-30 14 26 6"/></g><g transform="translate(228 300)"><circle r="24" fill="#ff8fb5"/><path d="M-20-10q20 8 34 30M-10-20q20 12 30 36M-23 4q14 4 24 18M4-23q12 12 19 28" fill="none" stroke="#ff5f8f" stroke-width="4" stroke-linecap="round"/></g><path d="M84 92q-6-34 14-26 14-22 26 0 20-6 12 26" fill="none" stroke="#ff5f8f" stroke-width="7" stroke-linecap="round"/>`;
+
 export const scenes={
+  home(round,o){
+    const boy=o.kid==='bap', wall=boy?['#d3eefa','#bfe4f5','#8fd0a5']:['#ffe3ec','#ffd0e0','#ff9dbd'], spot=(w,i)=>ROOM[w.en]??Object.values(ROOM)[i%5];
+    return svg(360,200,`
+      <rect width="360" height="200" fill="${wall[0]}"/><path d="${Array.from({length:10},(_,i)=>`M${i*40} 0h18v150h-18z`).join('')}" fill="${wall[1]}" opacity=".5"/>
+      <path d="M0 146h360v54H0z" fill="#efc79a"/><path d="M0 164h360M0 182h360" stroke="#deb181" stroke-width="2"/><path d="M0 142h360v7H0z" fill="#fff"/>
+      <ellipse cx="206" cy="184" rx="92" ry="13" fill="#fff"/><ellipse cx="206" cy="184" rx="80" ry="9.500" fill="${wall[2]}" opacity=".6"/>
+      <rect x="180" y="22" width="44" height="40" rx="6" fill="#fff"/><rect x="185" y="27" width="34" height="30" rx="3" fill="${wall[2]}"/>${boy?`<path d="M202 32l3 7h8l-6 5 2 8-7-4-7 4 2-8-6-5h8z" fill="#ffd86b"/>`:heart(202,43,.9,"#fff")}
+      <g transform="translate(160 82) scale(.36)"><g class="pal"><g class="mood">${cat(o.who,{mood:'sad',bow:o.bow})}</g><g class="yarn">${yarn}</g></g></g>
+      <g transform="translate(256 34) scale(.36)">${kid(o.kid,{wear:o.wear})}</g>
+      ${round.map((w,i)=>{const [x1,y1,x2,y2,k,turn]=spot(w,i); return item(i,`<g class="mess" style="--turn:${turn}deg"><image href="img/${w.img}" x="${-k/2}" y="${-k/2}" width="${k}" height="${k}"/></g>`,x1,y1,x2,y2)}).join('')}`,'scene house','Nhà mình');
+  },
   clinic(round,o){
     return svg(360,200,`
       <rect width="360" height="200" fill="#e9e2ff"/><path d="M0 0h360v24H0z" fill="#d9cffb"/>

@@ -19,7 +19,6 @@ test('bản đồ: mọi địa điểm nối đúng chủ đề và cảnh củ
   assert.equal(new Set(TOPICS.map(t=>t.id)).size,TOPICS.length);
   for(const p of places){
     assert.ok(p.name&&p.look,p.id);
-    if(p.id==='home'){assert.equal(p.topic,undefined); continue}
     if(p.id==='garden'){assert.equal(p.topic,'review'); continue}
     assert.deepEqual(Object.keys(p.topic).sort(),[...kids].sort());
     for(const k of kids){const t=TOPICS.find(t=>t.id===p.topic[k]); assert.ok(t,p.id); assert.equal(t.kid,k); assert.equal(t.scene,p.id)}
@@ -35,7 +34,7 @@ test('cảnh: chủ đề nào cũng có hàm vẽ',async()=>{
 test('mỗi bé: nửa tiếng Anh nửa toán, hai chỗ liền nhau không học cùng loại quá hai lần',()=>{
   for(const k of kids){
     const mine=places.filter(p=>p.topic?.[k]).map(p=>TOPICS.find(t=>t.id===p.topic[k]).kind), n=mine.filter(x=>x==='math').length;
-    assert.equal(mine.length,20); assert.ok(n>=9&&n<=11,k+' '+n);
+    assert.equal(mine.length,21); assert.ok(n>=9&&n<=11,k+' '+n);
     mine.forEach((x,i)=>assert.ok(i<3||new Set(mine.slice(i-3,i+1)).size>1));
   }
 });

@@ -46,12 +46,13 @@ export function play(name,arg){
   try{if(ctx.state!=='running') ctx.resume(); effects[name](arg)}catch{}
 }
 
+el.defaultPlaybackRate=el.playbackRate=.92; // đọc chậm hơn bản thu một chút cho bé dễ nghe, muốn nhanh hơn thì tăng số này
 // Giọng đọc thu sẵn trong audio/, tên file lấy từ câu: "Touch your nose!" -> touch-your-nose.mp3
 const file=text=>'audio/'+text.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')+'.mp3';
 let queue=[], turn=0;
 const next=()=>{
   const t=queue.shift(); if(!t) return;
-  if(t.vi) return speakVi(t.vi,1.15,.95,next);
+  if(t.vi) return speakVi(t.vi,1.05,.85,next);
   el.src=file(t); el.play().catch(e=>{if(e.name!=='AbortError') robot(t)});
 };
 el.addEventListener('ended',next);
@@ -63,7 +64,7 @@ export const preload=texts=>texts.forEach(t=>fetch(file(t)).catch(()=>{}));
 
 // Thiếu file thu sẵn thì dùng tạm giọng của máy.
 function robot(text){
-  try{const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=.85; speechSynthesis.speak(u)}catch{}
+  try{const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=.8; speechSynthesis.speak(u)}catch{}
 }
 
 // Tiếng Việt dùng giọng của máy. Máy không có giọng Việt thì bỏ qua, đọc tiếp câu sau.
@@ -72,7 +73,7 @@ function speakVi(text,pitch,rate,then=()=>{}){
   try{
     const v=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang)); if(!v) return go();
     const u=new SpeechSynthesisUtterance(text); u.voice=v; u.lang=v.lang; u.pitch=pitch; u.rate=rate; u.onend=u.onerror=go;
-    speechSynthesis.speak(u); setTimeout(go,1500+text.length*130); // phòng khi máy không báo đã đọc xong
+    speechSynthesis.speak(u); setTimeout(go,1500+text.length*170); // phòng khi máy không báo đã đọc xong
   }catch{go()}
 }
-export const sayVi=text=>{hush(); speakVi(text,1.8,1.05)}; // giọng mèo
+export const sayVi=text=>{hush(); speakVi(text,1.1,.88)}; // giọng thú: cao hơn một chút thôi, kẻo nghe the thé
