@@ -69,6 +69,22 @@ app.addEventListener('click',e=>{
   all.sfx=!all.sfx; setSfx(all.sfx); save(); $('#mute').outerHTML=muteBtn(); play('pop');
 });
 
+// ---------- Kéo ngang bằng chuột ----------
+// Điện thoại vuốt sẵn được rồi, phần này cho chuột: giữ rồi kéo, hoặc lăn bánh xe.
+const strip=e=>e.target.closest?.('.rail,.tabs');
+let drag=null;
+app.addEventListener('pointerdown',e=>{const s=strip(e); drag=s&&e.pointerType==='mouse'&&!e.button?{s,x:e.clientX,from:s.scrollLeft,on:false}:null});
+addEventListener('pointermove',e=>{
+  if(!drag) return; const dx=e.clientX-drag.x;
+  if(!drag.on&&Math.abs(dx)<6) return;
+  if(!drag.on){drag.on=true; drag.s.classList.add('dragging'); drag.s.setPointerCapture(e.pointerId)}
+  drag.s.scrollLeft=drag.from-dx;
+});
+for(const end of ['pointerup','pointercancel']) addEventListener(end,()=>{const d=drag; if(d) setTimeout(()=>{d.s.classList.remove('dragging'); if(drag===d) drag=null})});
+app.addEventListener('click',e=>{if(drag?.on){e.stopPropagation(); e.preventDefault()}},true); // kéo xong không tính là bấm
+app.addEventListener('dragstart',e=>{if(strip(e)) e.preventDefault()});
+app.addEventListener('wheel',e=>{const s=strip(e); if(s&&s.scrollWidth>s.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault(); s.scrollLeft+=e.deltaY}},{passive:false});
+
 // ---------- Hiệu ứng bay ----------
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 21C-2 12 4 2 12 8c8-6 14 4 0 13z" fill="FILL"/></svg>', STAR='<svg viewBox="0 0 24 24"><path d="M12 1l3 7.500 8 .5-6 5 2 8-7-4.500L5 22l2-8-6-5 8-.5z" fill="FILL"/></svg>';
 function burst(el,n=12){
@@ -521,7 +537,7 @@ function home(fresh){
   draw(); fill(); idle('.room .meo');
   if(fresh) later(()=>{play('right'); burst($('.view'),18)},250);
   $('#back').onclick=$('#out').onclick=()=>map();
-  $('.tabs').onclick=e=>{const b=e.target.closest('[data-d]'); if(b){tab=b.dataset.d; play('flip'); fill(); $('.rail').scrollLeft=0}};
+  $('.tabs').onclick=e=>{const b=e.target.closest('[data-d]'); if(b){tab=b.dataset.d; play('flip'); fill(); $('.rail').scrollLeft=0; b.scrollIntoView({behavior:calm.matches?'auto':'smooth',inline:'center',block:'nearest'})}};
   $('.rail').onclick=e=>{
     const b=e.target.closest('[data-id]'); if(!b) return; const id=b.dataset.id, has=state.on.includes(id);
     state={...state,on:toggle(state.on,id)}; save(); play(has?'flip':'sparkle'); draw();

@@ -128,5 +128,5 @@ test('đường đi: xong nhà này mới mở nhà kế, đi hết được c�
     }
     assert.equal(seen.length,21); assert.equal(route(st,k).open.size,places.length);
   }
-  const old={...kid('gao'),done:['body-0','hobbies-gao-0']}, r=route(old,'gao'); assert.equal(r.next.id,'home'); assert.deepEqual([...r.open],['home','clinic','stage']); assert.ok(!route({...old,done:['family-gao-0']},'gao').open.has('unicorn')); // dữ liệu cũ vẫn vào lại được chỗ đã xong
+  const old={...kid('gao'),done:['body-0','hobbies-gao-0']}, r=route(old,'gao'); assert.equal(r.next.id,'home'); assert.deepEqual([...r.open],['home','clinic','stage']); assert.ok(!route({...old,done:['zoo-gao-0']},'gao').open.has('unicorn')); // dữ liệu cũ vẫn vào lại được chỗ đã xong
 });

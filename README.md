@@ -2,6 +2,7 @@
 
 Game nhỏ cho hai chị em học toán và tiếng Anh. Vào game thì chọn bé Gạo (lớp 3) hoặc bé Bắp (lớp 1). Mỗi bé có tiến độ, pate và tủ đồ riêng.
 
+- **Thứ tự bài:** theo sách. Tiếng Anh đi từ Unit 4 đến Unit 20 (Global Success 3), toán theo trình tự Toán 3 (Gạo) và Toán 1 (Bắp) bộ Kết nối tri thức. Thứ tự nằm ở `MAPS` trong `js/words.js`.
 - **Ba bản đồ:** Làng mình, Đảo khủng long, Vương quốc công chúa. Hai bé đi theo đường: xong nhà này mới mở nhà kế, phá đảo bản đồ này mới mở bản đồ sau.
 - **Làm sai thì sao:** lần 1 tự làm lại, lần 2 game hỏi có muốn nhờ các bạn thú không (hết pate thì được gợi ý miễn phí), lần 3 mới xem đáp án rồi cuối bài gặp lại câu đó.
 - **Toán:** Gạo học toán lớp 3, Bắp học toán lớp 1, câu nào cũng đọc bằng tiếng Anh.

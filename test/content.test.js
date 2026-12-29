@@ -26,6 +26,15 @@ test('bản đồ: mọi địa điểm nối đúng chủ đề và cảnh củ
   for(const t of TOPICS) assert.ok(places.some(p=>p.topic?.[t.kid]===t.id),t.id);
 });
 
+test('thứ tự sách: đi theo đường thì số Unit chỉ tăng, toán đi đúng trình tự bài',()=>{
+  const BOOK={gao:'add1000 sub1000 times6 times7 times8 times9 divide missing problems compare4 perimeter clock5',bap:'count hear groups signs shapes add6 add10 sub6 sub10 mix10 tens sequence clock1'};
+  for(const k of kids){
+    const road=places.filter(p=>p.id!=='garden').map(p=>TOPICS.find(t=>t.id===p.topic[k]));
+    const units=road.filter(t=>t.kind==='words').map(t=>+t.unit.match(/\d+/)[0]); assert.deepEqual(units,[...units].sort((a,b)=>a-b),k);
+    assert.equal(road.flatMap(t=>t.missions.map(m=>m.math)).filter(Boolean).join(' '),BOOK[k]);
+  }
+});
+
 test('cảnh: chủ đề nào cũng có hàm vẽ',async()=>{
   const files=['art','scenes-dino','scenes-castle'], all=Object.assign({},...await Promise.all(files.map(async f=>(await import(`../js/${f}.js`)).scenes)));
   for(const t of TOPICS) assert.equal(typeof all[t.scene],'function',t.scene);
