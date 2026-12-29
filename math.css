@@ -1,0 +1,45 @@
+/* Phần xem câu hỏi toán. HTML do js/math.js tạo ra. */
+.m-ask{display:flex;align-items:center;justify-content:center;gap:10px}
+.m-ask p{font-size:22px;font-weight:700;line-height:1.2;text-wrap:balance}
+.m-ask .hear{flex:none;min-height:46px;padding:6px 12px}
+.m-view{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;--pic:clamp(32px,6.2vh,54px)}
+.m-view svg{overflow:visible}
+.m-heap{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;background:var(--card);border-radius:22px;padding:10px 12px;box-shadow:0 4px 0 var(--line)}
+.m-heap.m-many{display:grid;grid-template-columns:repeat(5,auto)}
+.q .m-heap img{height:var(--pic);width:var(--pic);animation:none}
+.q .m-heap .m-off{opacity:.4;filter:grayscale(1) brightness(.75)}
+.m-t-count{--pic:clamp(38px,7.4vh,64px)}
+.m-two{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.m-two .m-heap{flex:0 1 auto;padding:8px;gap:5px;display:grid;grid-template-columns:repeat(3,auto);--pic:clamp(26px,5vh,46px)}
+.m-two .m-heap:has(img:nth-child(1):last-child){grid-template-columns:auto}
+.m-two .m-heap:has(img:nth-child(2):last-child),.m-two .m-heap:has(img:nth-child(4):last-child){grid-template-columns:auto auto}
+.m-t-groups .m-heap{flex:1 1 0;max-width:220px;min-height:112px;align-content:center;border:4px solid #ff9dbd;border-radius:26px;box-shadow:none}
+.m-t-groups .m-heap+.m-heap{border-color:#a693ea}
+.m-plus>b{font-size:34px;font-weight:800;color:var(--rose);line-height:1}
+.m-sum,.m-seq{display:flex;align-items:center;justify-content:center;gap:9px;font-size:clamp(32px,6vh,46px);font-weight:800;line-height:1.1;color:var(--rose-d);white-space:nowrap}
+.m-box{font-style:normal;display:grid;place-items:center;min-width:1.3em;height:1.25em;border:3px dashed #e07fa3;border-radius:14px;background:#fff;color:#e07fa3}
+.m-seq span,.m-seq .m-box{display:grid;place-items:center;width:clamp(56px,17vw,76px);height:clamp(56px,9vh,76px);border-radius:20px}
+.m-seq span{background:#fff;box-shadow:0 4px 0 var(--line)}
+.m-hear{font-size:clamp(38px,7vh,58px);font-weight:800;line-height:1.15;color:var(--rose)}
+.m-obj{height:clamp(84px,15vh,140px)}
+.m-clock{height:clamp(138px,22vh,210px)}
+.m-beads{width:min(100%,360px)}
+.m-fence{height:clamp(104px,17vh,160px);max-width:100%}
+.m-col{position:relative;display:grid;justify-items:end;font-size:clamp(32px,5.6vh,44px);font-weight:800;line-height:1.12;letter-spacing:.06em;color:var(--rose-d);background:var(--card);border-radius:22px;padding:8px 26px 14px 54px;box-shadow:0 4px 0 var(--line)}
+.m-col b{position:absolute;left:24px;top:50%;transform:translateY(-58%);color:var(--rose)}
+.m-col::after{content:"";width:100%;height:4px;border-radius:2px;background:var(--rose);margin-top:4px}
+.m-story{background:var(--card);border-radius:22px;padding:10px 16px;box-shadow:0 4px 0 var(--line);max-width:560px;text-wrap:pretty}
+.m-story p{font-size:21px;font-weight:700;line-height:1.25;color:var(--rose-d)}
+.m-story small{display:block;margin-top:4px;font-size:17px;line-height:1.25}
+/* Trong nút trả lời */
+.m-num{font-size:32px;font-weight:800;line-height:1.1;white-space:nowrap}.m-num small{font-size:20px;font-weight:700}
+.m-shape{width:min(100%,92px);display:block}
+.m-side{display:grid;justify-items:center;line-height:1}.m-side b{font-size:32px;font-weight:800}.m-side small{font-size:15px;font-weight:700;white-space:nowrap}
+.m-left b{color:#e0457f}.m-right b{color:#6d59c4}
+@media(max-height:700px) and (orientation:portrait){
+  .m-ask p{font-size:19px}.m-view{gap:4px}.m-num{font-size:27px}
+  .m-clock{height:128px}.m-heap{padding:7px 9px}.m-t-groups .m-heap{min-height:92px}.m-story{padding:7px 12px}.m-story p{font-size:17px}.m-story small{font-size:14px;margin-top:2px}
+}
+@media(max-height:480px){
+  .m-ask p{font-size:18px}.m-view{gap:3px}.m-col{font-size:26px;padding:4px 20px 8px 46px}.m-ask .hear{min-height:40px;padding:4px 10px}.m-story{padding:6px 12px}.m-num{font-size:24px}.m-clock{height:118px}.m-fence{height:92px}.m-obj{height:76px}.m-story p{font-size:17px}.m-story small{font-size:14px}
+}

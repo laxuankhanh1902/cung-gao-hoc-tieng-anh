@@ -23,6 +23,7 @@ const effects={
   slap:()=>{tone(240,0,.12,{type:'triangle',vol:.3,to:70}); tone(1500,0,.05,{vol:.12,to:400})},
   butt:()=>{tone(150,0,.16,{vol:.3,to:420}); tone(420,.15,.3,{type:'triangle',vol:.14,to:160})},
   tail:()=>{tone(500,0,.14,{type:'triangle',vol:.12,to:1900}); tone(300,.13,.12,{type:'triangle',vol:.26,to:80})},
+  woof:()=>[0,.2].forEach(t=>{tone(430,t,.05,{type:'triangle',vol:.14,to:560}); tone(560,t+.04,.12,{type:'triangle',vol:.2,to:210})}),
   meow:()=>{tone(620,0,.16,{type:'triangle',vol:.1,to:980}); tone(980,.13,.38,{type:'triangle',vol:.12,to:460})},
   sparkle:()=>tune([1568,2093,1760,2349,2637,3136],.07,.4,{vol:.08})
 };
@@ -32,7 +33,8 @@ export function unlockSfx(){
   try{ctx??=new (window.AudioContext||window.webkitAudioContext)(); ctx.resume()}catch{ctx=null}
 }
 export function unlock(){
-  unlockSfx(); say("Hello! Let's play!");
+  unlockSfx(); try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{} // iPhone cần một lần gọi từ cú chạm
+  say("Hello! Let's play!");
 }
 export const setSfx=on=>{sfxOn=on};
 export function play(name,arg){
@@ -42,13 +44,17 @@ export function play(name,arg){
 
 // Giọng đọc thu sẵn trong audio/, tên file lấy từ câu: "Touch your nose!" -> touch-your-nose.mp3
 const file=text=>'audio/'+text.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')+'.mp3';
-let queue=[];
-const next=()=>{const t=queue.shift(); if(!t) return; el.src=file(t); el.play().catch(e=>{if(e.name!=='AbortError') robot(t)})};
+let queue=[], turn=0;
+const next=()=>{
+  const t=queue.shift(); if(!t) return;
+  if(t.vi) return speakVi(t.vi,1.15,.95,next);
+  el.src=file(t); el.play().catch(e=>{if(e.name!=='AbortError') robot(t)});
+};
 el.addEventListener('ended',next);
 
-// Đọc một câu, hoặc lần lượt nhiều câu.
+// Đọc lần lượt nhiều câu: chuỗi là tiếng Anh thu sẵn, {vi:'...'} là tiếng Việt.
 export function say(...texts){hush(); queue=texts; next()}
-export const hush=()=>{queue=[]; el.pause(); try{speechSynthesis.cancel()}catch{}};
+export const hush=()=>{queue=[]; turn++; el.pause(); try{speechSynthesis.cancel()}catch{}};
 export const preload=texts=>texts.forEach(t=>fetch(file(t)).catch(()=>{}));
 
 // Thiếu file thu sẵn thì dùng tạm giọng của máy.
@@ -56,10 +62,13 @@ function robot(text){
   try{const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=.85; speechSynthesis.speak(u)}catch{}
 }
 
-// Mèo nói tiếng Việt bằng giọng của máy, nâng cao độ cho ra giọng mèo con. Máy không có giọng Việt thì chỉ kêu.
-export function sayVi(text){
+// Tiếng Việt dùng giọng của máy. Máy không có giọng Việt thì bỏ qua, đọc tiếp câu sau.
+function speakVi(text,pitch,rate,then=()=>{}){
+  const mine=turn; let over=false; const go=()=>{if(!over&&mine===turn){over=true; then()}};
   try{
-    const v=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang)); if(!v) return;
-    hush(); const u=new SpeechSynthesisUtterance(text); u.voice=v; u.lang=v.lang; u.pitch=1.8; u.rate=1.05; speechSynthesis.speak(u);
-  }catch{}
+    const v=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang)); if(!v) return go();
+    const u=new SpeechSynthesisUtterance(text); u.voice=v; u.lang=v.lang; u.pitch=pitch; u.rate=rate; u.onend=u.onerror=go;
+    speechSynthesis.speak(u); setTimeout(go,1500+text.length*130); // phòng khi máy không báo đã đọc xong
+  }catch{go()}
 }
+export const sayVi=text=>{hush(); speakVi(text,1.8,1.05)}; // giọng mèo
